@@ -11,6 +11,8 @@ namespace BoardGame_Store
         private int blockSeconds = 0;
         private CaptchaGenerator captchaGen = new CaptchaGenerator();
         private Timer blockTimer = new Timer();
+        private bool _isExitConfirmed = false;
+
 
         public LoginForm()
         {
@@ -18,6 +20,7 @@ namespace BoardGame_Store
 
             blockTimer.Interval = 1000; 
             blockTimer.Tick += BlockTimer_Tick;
+
 
             LoadCaptcha();
             UpdateLoginButtonState();
@@ -93,7 +96,25 @@ namespace BoardGame_Store
 
         private void btnExitApp_Click(object sender, EventArgs e)
         {
-            Application.Exit();
+            DialogResult result = MessageBox.Show(
+                "Вы уверены, что хотите выйти из системы?",
+                "Подтверждение выхода",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (result == DialogResult.Yes)
+            {
+                _isExitConfirmed = true;
+                Application.Exit();
+            }
+        }
+
+        private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (!_isExitConfirmed)
+            {
+                e.Cancel = true;
+            }
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
