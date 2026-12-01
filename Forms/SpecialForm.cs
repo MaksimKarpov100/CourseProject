@@ -10,6 +10,7 @@ using System.Diagnostics;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 using System.Drawing;
+using BoardGame_Store.Helpers;
 
 namespace BoardGame_Store
 {
@@ -172,7 +173,7 @@ namespace BoardGame_Store
 
         private void btnBackupManual_Click(object sender, EventArgs e)
         {
-            if (Directory.Exists(txtFolder.Text) == false)
+            if (!Directory.Exists(txtFolder.Text))
             {
                 Directory.CreateDirectory(txtFolder.Text);
             }
@@ -183,44 +184,18 @@ namespace BoardGame_Store
 
             try
             {
-                string mysqldump = FindMysqldumpPath();
+                BackupHelper backupHelper = new BackupHelper();
+                string error;
 
-                if (string.IsNullOrEmpty(mysqldump) == true)
+                if (backupHelper.CreateBackup(filePath, out error))
                 {
-                    MessageHelper.ShowError("mysqldump.exe не найден! Убедитесь, что MySQL установлен.");
-                    return;
+                    Log("Бэкап создан: " + fileName);
+                    MessageHelper.ShowInfo("Бэкап успешно создан!");
+                    RefreshBackupsList();
                 }
-
-                string args = "-u" + DbConfig.User + " ";
-
-                if (string.IsNullOrEmpty(DbConfig.Password) == false)
+                else
                 {
-                    args += "-p" + DbConfig.Password + " ";
-                }
-
-                args += "--databases " + DbConfig.Database + " --result-file=\"" + filePath + "\"";
-
-                ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = mysqldump;
-                psi.Arguments = args;
-                psi.UseShellExecute = false;
-                psi.CreateNoWindow = true;
-                psi.RedirectStandardError = true;
-
-                using (Process process = Process.Start(psi))
-                {
-                    process.WaitForExit();
-
-                    if (process.ExitCode == 0)
-                    {
-                        Log("Бэкап создан: " + fileName);
-                        MessageHelper.ShowInfo("Бэкап успешно создан!");
-                        RefreshBackupsList();
-                    }
-                    else
-                    {
-                        MessageHelper.ShowError(process.StandardError.ReadToEnd());
-                    }
+                    MessageHelper.ShowError(error);
                 }
             }
             catch (Exception ex)
@@ -232,6 +207,7 @@ namespace BoardGame_Store
                 Cursor = Cursors.Default;
             }
         }
+
 
         private void btnRestore_Click(object sender, EventArgs e)
         {
