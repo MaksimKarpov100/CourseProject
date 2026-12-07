@@ -1,18 +1,18 @@
 ﻿using System;
 using System.Diagnostics;
 using System.IO;
+using System.Text.RegularExpressions; // Добавили для восстановления
 using System.Windows.Forms;
+using MySql.Data.MySqlClient; // Добавили для подключения к БД
 
 namespace BoardGame_Store.Helpers
 {
-    // Класс для работы с резервными копиями базы данных
     public class BackupHelper
     {
         private readonly string _configPath;
 
         public BackupHelper()
         {
-            // Сохраняем путь к настройкам в папку AppData, чтобы не было проблем с правами доступа
             string appFolder = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 "BoardGameStore");
@@ -33,8 +33,8 @@ namespace BoardGame_Store.Helpers
                 return false;
             }
 
-            // Формируем аргументы командной строки для подключения
-            string args = "--host=" + DbConfig.Server + " --port=" + DbConfig.Port + " -u" + DbConfig.User + " ";
+            // ИСПРАВЛЕНИЕ: Добавлен --set-gtid-purged=OFF, чтобы не было ошибок при восстановлении
+            string args = "--set-gtid-purged=OFF --host=" + DbConfig.Server + " --port=" + DbConfig.Port + " -u" + DbConfig.User + " ";
 
             if (!string.IsNullOrEmpty(DbConfig.Password))
             {
@@ -43,7 +43,6 @@ namespace BoardGame_Store.Helpers
 
             args += "--databases " + DbConfig.Database + " --result-file=\"" + outputFilePath + "\"";
 
-            // Запускаем процесс в скрытом режиме
             ProcessStartInfo psi = new ProcessStartInfo();
             psi.FileName = mysqldump;
             psi.Arguments = args;
@@ -53,6 +52,7 @@ namespace BoardGame_Store.Helpers
 
             using (Process process = Process.Start(psi))
             {
+                string err = process.StandardError.ReadToEnd(); // Читаем ошибки
                 process.WaitForExit();
 
                 if (process.ExitCode == 0)
@@ -60,16 +60,53 @@ namespace BoardGame_Store.Helpers
                     return true;
                 }
 
-                // Если ошибка - читаем поток ошибок
-                error = process.StandardError.ReadToEnd();
+                error = err;
                 return false;
             }
         }
 
-        // Ищем путь к mysqldump.exe
+        // НОВЫЙ МЕТОД: Восстановление БД из SQL-файла
+        public bool RestoreDatabase(string filePath, out string error)
+        {
+            error = string.Empty;
+            try
+            {
+                // 1. Подключаемся к серверу БЕЗ указания базы (чтобы создать её, если нет)
+                string serverConn = "server=" + DbConfig.Server + ";port=" + DbConfig.Port + ";user=" + DbConfig.User + ";password=" + DbConfig.Password + ";charset=utf8mb4;AllowPublicKeyRetrieval=True;";
+
+                using (MySqlConnection conn = new MySqlConnection(serverConn))
+                {
+                    conn.Open();
+
+                    // Создаем БД, если её нет
+                    MySqlCommand cmdCreate = new MySqlCommand("CREATE DATABASE IF NOT EXISTS `" + DbConfig.Database + "`", conn);
+                    cmdCreate.ExecuteNonQuery();
+
+                    // Переключаемся на неё
+                    conn.ChangeDatabase(DbConfig.Database);
+
+                    // 2. Читаем файл
+                    string sqlScript = File.ReadAllText(filePath);
+
+                    // 3. ИСПРАВЛЕНИЕ ОШИБКИ: Удаляем строки с GTID_PURGED, которые ломают восстановление
+                    sqlScript = Regex.Replace(sqlScript, @"SET\s+@@GLOBAL\.GTID_PURGED.*?;", "", RegexOptions.IgnoreCase);
+
+                    // 4. Выполняем скрипт
+                    MySqlScript script = new MySqlScript(conn, sqlScript);
+                    script.Execute();
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                return false;
+            }
+        }
+
+        // Твой метод поиска (без изменений)
         public string FindMysqldumpPath()
         {
-            // Сначала проверяем, сохранен ли путь ранее
             if (File.Exists(_configPath))
             {
                 string savedPath = File.ReadAllText(_configPath).Trim();
@@ -79,7 +116,6 @@ namespace BoardGame_Store.Helpers
                 }
             }
 
-            // Если нет - сканируем диск C
             string foundPath = SearchOnDriveC(@"C:\");
             if (!string.IsNullOrEmpty(foundPath))
             {
@@ -87,14 +123,12 @@ namespace BoardGame_Store.Helpers
                 return foundPath;
             }
 
-            // Если не нашли - просим пользователя
             return AskUserForFile();
         }
 
-        // Рекурсивный поиск по папкам диска С
+        // Твой рекурсивный поиск (без изменений)
         private string SearchOnDriveC(string folder)
         {
-            // Пропускаем системную папку Windows, чтобы не тратить время
             if (!Directory.Exists(folder) || folder.Equals(@"C:\Windows", StringComparison.OrdinalIgnoreCase))
             {
                 return null;
@@ -108,7 +142,6 @@ namespace BoardGame_Store.Helpers
                     return files[0];
                 }
 
-                // Идем вглубь по папкам
                 foreach (string subDir in Directory.GetDirectories(folder))
                 {
                     string result = SearchOnDriveC(subDir);
@@ -120,13 +153,12 @@ namespace BoardGame_Store.Helpers
             }
             catch
             {
-                // Игнорируем папки, к которым нет доступа
             }
 
             return null;
         }
 
-        // Диалоговое окно для ручного выбора файла
+        // Твой диалог выбора файла (без изменений)
         private string AskUserForFile()
         {
             DialogResult result = MessageBox.Show(
@@ -145,7 +177,6 @@ namespace BoardGame_Store.Helpers
 
                     if (ofd.ShowDialog() == DialogResult.OK)
                     {
-                        // Сохраняем выбранный путь
                         File.WriteAllText(_configPath, ofd.FileName);
                         return ofd.FileName;
                     }

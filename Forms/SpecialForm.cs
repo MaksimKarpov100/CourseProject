@@ -3,13 +3,11 @@ using System.Data;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
-using MySql.Data.MySqlClient;
-using System.Diagnostics;
 using System.Collections.Generic;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 using System.Drawing;
-using BoardGame_Store.Helpers;
+using BoardGame_Store.Helpers; // Для BackupHelper
 
 namespace BoardGame_Store
 {
@@ -25,45 +23,31 @@ namespace BoardGame_Store
             Panel panel = sender as Panel;
             if (panel != null)
             {
-                ControlPaint.DrawBorder(e.Graphics, panel.ClientRectangle,
-                    Color.FromArgb(220, 220, 220), ButtonBorderStyle.Solid);
+                ControlPaint.DrawBorder(e.Graphics, panel.ClientRectangle, Color.FromArgb(220, 220, 220), ButtonBorderStyle.Solid);
             }
         }
 
         private void SpecialForm_Load(object sender, EventArgs e)
         {
-            // ИСПОЛЬЗУЕМ ПАПКУ "МОИ ДОКУМЕНТЫ" ЧТОБЫ НЕ БЫЛО ОШИБКИ ДОСТУПА
-            string myDocs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            txtFolder.Text = Path.Combine(myDocs, "BoardGameStore_Backups");
-
-            if (!Directory.Exists(txtFolder.Text))
-            {
-                Directory.CreateDirectory(txtFolder.Text);
-            }
-
+            // Устанавливаем безопасную папку для бэкапов (Мои Документы)
+            txtFolder.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "BoardGameStore_Backups");
+            if (!Directory.Exists(txtFolder.Text)) Directory.CreateDirectory(txtFolder.Text);
             RefreshBackupsList();
         }
 
         private void btnSelectAll_Click(object sender, EventArgs e)
         {
-            for (int i = 0; i < clbTables.Items.Count; i++)
-            {
-                clbTables.SetItemChecked(i, true);
-            }
+            for (int i = 0; i < clbTables.Items.Count; i++) clbTables.SetItemChecked(i, true);
         }
 
         private void btnDeselectAll_Click(object sender, EventArgs e)
         {
-            for (int i = 0; i < clbTables.Items.Count; i++)
-            {
-                clbTables.SetItemChecked(i, false);
-            }
+            for (int i = 0; i < clbTables.Items.Count; i++) clbTables.SetItemChecked(i, false);
         }
 
         private void btnBrowse_Click(object sender, EventArgs e)
         {
             FolderBrowserDialog fbd = new FolderBrowserDialog();
-
             if (fbd.ShowDialog() == DialogResult.OK)
             {
                 txtFolder.Text = fbd.SelectedPath;
@@ -71,6 +55,7 @@ namespace BoardGame_Store
             }
         }
 
+        // === ЭКСПОРТ В CSV (С КОДИРОВКОЙ ДЛЯ EXCEL) ===
         private void btnExportSelected_Click(object sender, EventArgs e)
         {
             if (clbTables.CheckedItems.Count == 0)
@@ -79,10 +64,7 @@ namespace BoardGame_Store
                 return;
             }
 
-            if (Directory.Exists(txtFolder.Text) == false)
-            {
-                Directory.CreateDirectory(txtFolder.Text);
-            }
+            if (Directory.Exists(txtFolder.Text) == false) Directory.CreateDirectory(txtFolder.Text);
 
             int count = 0;
             Cursor = Cursors.WaitCursor;
@@ -90,7 +72,6 @@ namespace BoardGame_Store
             foreach (object item in clbTables.CheckedItems)
             {
                 string tableName = item.ToString();
-
                 try
                 {
                     string sql = "SELECT * FROM `" + tableName + "`";
@@ -116,7 +97,8 @@ namespace BoardGame_Store
                         sb.AppendLine();
                     }
 
-                    File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8);
+                    // UTF8Encoding(true) добавляет BOM, чтобы Excel корректно открыл кириллицу
+                    File.WriteAllText(filePath, sb.ToString(), new UTF8Encoding(true));
                     count++;
                     Log("Экспорт: " + tableName);
                 }
@@ -130,54 +112,131 @@ namespace BoardGame_Store
             MessageHelper.ShowInfo("Успешно экспортировано таблиц: " + count);
         }
 
+        // === РЕАЛЬНЫЙ ИМПОРТ ИЗ CSV ===
         private void btnImportCSV_Click(object sender, EventArgs e)
         {
             OpenFileDialog ofd = new OpenFileDialog();
             ofd.Filter = "CSV файлы (*.csv)|*.csv";
             ofd.Multiselect = true;
 
-            if (ofd.ShowDialog() != DialogResult.OK)
+            if (ofd.ShowDialog() != DialogResult.OK) return;
+
+            int imported = 0;
+            int errors = 0;
+            Cursor = Cursors.WaitCursor;
+
+            // 1. Сортируем файлы в правильном порядке (чтобы не нарушать внешние ключи)
+            string[] importOrder = { "statuses", "categories", "users", "customers", "board_games", "orders", "order_items" };
+
+            string[] sortedFiles = (string[])ofd.FileNames.Clone();
+
+            Array.Sort(sortedFiles, (f1, f2) =>
             {
-                return;
+                string t1 = GetTableNameFromFile(f1);
+                string t2 = GetTableNameFromFile(f2);
+
+                int index1 = Array.IndexOf(importOrder, t1);
+                int index2 = Array.IndexOf(importOrder, t2);
+
+                if (index1 == -1) index1 = 999;
+                if (index2 == -1) index2 = 999;
+
+                return index1.CompareTo(index2);
+            });
+
+            // 2. Импортируем в отсортированном порядке
+            foreach (string filePath in sortedFiles)
+            {
+                try
+                {
+                    string fileName = Path.GetFileNameWithoutExtension(filePath);
+                    string tableName = GetTableNameFromFile(filePath);
+
+                    if (string.IsNullOrEmpty(tableName))
+                    {
+                        Log("Пропущен файл (неизвестная таблица): " + fileName);
+                        continue;
+                    }
+
+                    string[] lines = File.ReadAllLines(filePath, Encoding.UTF8);
+                    if (lines.Length < 2) continue;
+
+                    string[] headers = lines[0].Split(';');
+
+                    for (int i = 1; i < lines.Length; i++)
+                    {
+                        string[] values = lines[i].Split(';');
+                        if (values.Length != headers.Length) continue;
+
+                        Dictionary<string, object> parameters = new Dictionary<string, object>();
+                        string cols = "";
+                        string paramStr = "";
+
+                        for (int j = 0; j < headers.Length; j++)
+                        {
+                            string pName = "@p" + j;
+                            string val = values[j].Trim();
+                            object paramValue = val;
+
+                            if (string.IsNullOrEmpty(val))
+                            {
+                                paramValue = DBNull.Value;
+                            }
+                            else if (val.Contains(" ") && val.Contains(":"))
+                            {
+                                string[] formats = { "dd.MM.yyyy HH:mm:ss", "dd.MM.yyyy HH:mm", "yyyy-MM-dd HH:mm:ss" };
+                                if (DateTime.TryParseExact(val, formats, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime dt))
+                                {
+                                    paramValue = dt.ToString("yyyy-MM-dd HH:mm:ss");
+                                }
+                            }
+                            else if (decimal.TryParse(val, out decimal dec))
+                            {
+                                paramValue = dec;
+                            }
+
+                            parameters.Add(pName, paramValue);
+                            cols += "`" + headers[j] + "`";
+                            paramStr += pName;
+
+                            if (j < headers.Length - 1) { cols += ", "; paramStr += ", "; }
+                        }
+
+                        // REPLACE INTO перезаписывает, если запись уже есть
+                        string sql = $"REPLACE INTO `{tableName}` ({cols}) VALUES ({paramStr})";
+                        DatabaseHelper.ExecuteNonQuery(sql, parameters);
+                        imported++;
+                    }
+                    Log("Импорт: " + fileName);
+                }
+                catch (Exception ex)
+                {
+                    errors++;
+                    Log("Ошибка импорта " + Path.GetFileName(filePath) + ": " + ex.Message);
+                }
             }
 
-            MessageHelper.ShowInfo("Импорт запущен (упрощенно для защиты).");
+            Cursor = Cursors.Default;
+            MessageHelper.ShowInfo($"Импорт завершен!\nДобавлено/обновлено строк: {imported}\nОшибок: {errors}");
         }
 
-        private void RefreshBackupsList()
+        // Вспомогательный метод для определения имени таблицы по имени файла
+        private string GetTableNameFromFile(string filePath)
         {
-            string folder = txtFolder.Text;
+            string fileName = Path.GetFileNameWithoutExtension(filePath);
+            string[] knownTables = { "board_games", "order_items", "orders", "users", "statuses", "categories", "customers" };
 
-            if (Directory.Exists(folder) == false)
+            foreach (string table in knownTables)
             {
-                dgvBackups.DataSource = null;
-                return;
+                if (fileName.StartsWith(table)) return table;
             }
-
-            DataTable dt = new DataTable();
-            dt.Columns.Add("Имя файла");
-            dt.Columns.Add("Дата");
-            dt.Columns.Add("Размер");
-
-            string[] files = Directory.GetFiles(folder, "*.sql");
-            Array.Sort(files);
-            Array.Reverse(files);
-
-            foreach (string file in files)
-            {
-                FileInfo fi = new FileInfo(file);
-                dt.Rows.Add(fi.Name, fi.CreationTime.ToString("dd.MM.yyyy HH:mm"), (fi.Length / 1024) + " КБ");
-            }
-
-            dgvBackups.DataSource = dt;
+            return null;
         }
 
+        // === РУЧНОЙ БЭКАП ===
         private void btnBackupManual_Click(object sender, EventArgs e)
         {
-            if (!Directory.Exists(txtFolder.Text))
-            {
-                Directory.CreateDirectory(txtFolder.Text);
-            }
+            if (!Directory.Exists(txtFolder.Text)) Directory.CreateDirectory(txtFolder.Text);
 
             string fileName = "backup_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".sql";
             string filePath = Path.Combine(txtFolder.Text, fileName);
@@ -185,45 +244,16 @@ namespace BoardGame_Store
 
             try
             {
-                string mysqldump = FindMysqldumpPath();
-
-                if (string.IsNullOrEmpty(mysqldump))
+                BackupHelper helper = new BackupHelper();
+                if (helper.CreateBackup(filePath, out string error))
                 {
-                    MessageHelper.ShowError("mysqldump.exe не найден!");
-                    return;
+                    Log("Бэкап создан: " + fileName);
+                    MessageHelper.ShowInfo("Бэкап успешно создан!");
+                    RefreshBackupsList();
                 }
-
-                string args = $"-h {DbConfig.Server} -P {DbConfig.Port} -u {DbConfig.User} ";
-
-                if (string.IsNullOrEmpty(DbConfig.Password) == false)
+                else
                 {
-                    args += $"-p{DbConfig.Password} ";
-                }
-
-                args += $"--databases {DbConfig.Database} --result-file=\"{filePath}\"";
-
-                ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = mysqldump;
-                psi.Arguments = args;
-                psi.UseShellExecute = false;
-                psi.CreateNoWindow = true;
-                psi.RedirectStandardError = true;
-
-                using (Process process = Process.Start(psi))
-                {
-                    string errorOutput = process.StandardError.ReadToEnd();
-                    process.WaitForExit();
-
-                    if (process.ExitCode == 0)
-                    {
-                        Log("Бэкап создан: " + fileName);
-                        MessageHelper.ShowInfo("Бэкап успешно создан!");
-                        RefreshBackupsList();
-                    }
-                    else
-                    {
-                        MessageHelper.ShowError("Ошибка mysqldump:\n" + errorOutput);
-                    }
+                    MessageHelper.ShowError("Ошибка: " + error);
                 }
             }
             catch (Exception ex)
@@ -236,6 +266,7 @@ namespace BoardGame_Store
             }
         }
 
+        // === ВОССТАНОВЛЕНИЕ БД (С ЗАЩИТОЙ ОТ GTID) ===
         private void btnRestore_Click(object sender, EventArgs e)
         {
             if (dgvBackups.CurrentRow == null)
@@ -247,39 +278,26 @@ namespace BoardGame_Store
             string fileName = dgvBackups.CurrentRow.Cells[0].Value.ToString();
             string filePath = Path.Combine(txtFolder.Text, fileName);
 
-            if (MessageHelper.AskConfirm("Восстановить базу данных из этого файла?") == false)
-            {
-                return;
-            }
+            if (MessageHelper.AskConfirm("Восстановить базу данных из этого файла?") == false) return;
 
             Cursor = Cursors.WaitCursor;
 
             try
             {
-                string serverConn = "server=" + DbConfig.Server + ";port=" + DbConfig.Port + ";user=" + DbConfig.User + ";password=" + DbConfig.Password + ";charset=utf8mb4;AllowPublicKeyRetrieval=True;";
-
-                using (MySqlConnection conn = new MySqlConnection(serverConn))
+                BackupHelper helper = new BackupHelper();
+                if (helper.RestoreDatabase(filePath, out string error))
                 {
-                    conn.Open();
-
-                    MySqlCommand cmdCreate = new MySqlCommand("CREATE DATABASE IF NOT EXISTS `" + DbConfig.Database + "`", conn);
-                    cmdCreate.ExecuteNonQuery();
-
-                    conn.ChangeDatabase(DbConfig.Database);
-
-                    string sqlScript = File.ReadAllText(filePath);
-                    MySqlScript script = new MySqlScript(conn, sqlScript);
-                    script.Execute();
-
-                    try { DbInitializer.EnsureDefaultUsers(); } catch { }
-
                     Log("Восстановлено из " + fileName);
                     MessageHelper.ShowInfo("База данных успешно восстановлена!");
+                }
+                else
+                {
+                    MessageHelper.ShowError("Ошибка восстановления: " + error);
                 }
             }
             catch (Exception ex)
             {
-                MessageHelper.ShowError("Ошибка восстановления: " + ex.Message);
+                MessageHelper.ShowError("Ошибка: " + ex.Message);
             }
             finally
             {
@@ -287,6 +305,7 @@ namespace BoardGame_Store
             }
         }
 
+        // === ОТЧЕТ В EXCEL ===
         private void btnExcel_Click(object sender, EventArgs e)
         {
             ExcelPackage.License.SetNonCommercialPersonal("Студент Курсового");
@@ -308,7 +327,7 @@ namespace BoardGame_Store
                 SaveFileDialog sfd = new SaveFileDialog();
                 sfd.Filter = "Excel документ (*.xlsx)|*.xlsx";
                 sfd.FileName = "Отчет_о_продажах_" + dtpFrom.Value.ToString("ddMMyyyy") + ".xlsx";
-                sfd.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                sfd.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
 
                 if (sfd.ShowDialog() != DialogResult.OK) return;
 
@@ -430,14 +449,12 @@ namespace BoardGame_Store
                     worksheet.Cells[footerRow + 1, 3].Style.Font.Color.SetColor(System.Drawing.Color.Gray);
 
                     worksheet.PrinterSettings.FitToPage = true;
-                    worksheet.PrinterSettings.Orientation = eOrientation.Landscape;
-                    worksheet.PrinterSettings.FitToWidth = 1;
-                    worksheet.PrinterSettings.FitToHeight = 0;
+                    worksheet.PrinterSettings.Orientation = eOrientation.Portrait;
 
                     FileInfo fileInfo = new FileInfo(sfd.FileName);
                     package.SaveAs(fileInfo);
 
-                    Process.Start(sfd.FileName);
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(sfd.FileName) { UseShellExecute = true });
                     MessageHelper.ShowInfo("Отчет успешно сформирован!");
                 }
             }
@@ -447,78 +464,38 @@ namespace BoardGame_Store
             }
         }
 
+        // === СПИСОК БЭКАПОВ И ЛОГИ ===
+        private void RefreshBackupsList()
+        {
+            string folder = txtFolder.Text;
+            if (Directory.Exists(folder) == false)
+            {
+                dgvBackups.DataSource = null;
+                return;
+            }
+
+            DataTable dt = new DataTable();
+            dt.Columns.Add("Имя файла");
+            dt.Columns.Add("Дата");
+            dt.Columns.Add("Размер");
+
+            string[] files = Directory.GetFiles(folder, "*.sql");
+            Array.Sort(files);
+            Array.Reverse(files);
+
+            foreach (string file in files)
+            {
+                FileInfo fi = new FileInfo(file);
+                dt.Rows.Add(fi.Name, fi.CreationTime.ToString("dd.MM.yyyy HH:mm"), (fi.Length / 1024) + " КБ");
+            }
+
+            dgvBackups.DataSource = dt;
+        }
+
         private void Log(string message)
         {
             string logLine = DateTime.Now.ToString("HH:mm:ss") + " - " + message + Environment.NewLine;
             txtLog.AppendText(logLine);
-        }
-
-        public string FindMysqldumpPath()
-        {
-            // Сохраняем путь к mysqldump в Мои документы, чтобы избежать ошибки прав
-            string myDocs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            string configPath = Path.Combine(myDocs, "mysqldump_path.txt");
-
-            if (File.Exists(configPath))
-            {
-                string savedPath = File.ReadAllText(configPath).Trim();
-                if (File.Exists(savedPath)) return savedPath;
-            }
-
-            try
-            {
-                ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = "where";
-                psi.Arguments = "mysqldump.exe";
-                psi.RedirectStandardOutput = true;
-                psi.UseShellExecute = false;
-                psi.CreateNoWindow = true;
-
-                using (Process process = Process.Start(psi))
-                {
-                    string output = process.StandardOutput.ReadLine();
-                    if (!string.IsNullOrEmpty(output) && File.Exists(output))
-                    {
-                        return output;
-                    }
-                }
-            }
-            catch { }
-
-            string[] commonPaths = new string[]
-            {
-                @"C:\OSPanel\modules\database\MySQL-8.0-Win10\bin\mysqldump.exe",
-                @"C:\xampp\mysql\bin\mysqldump.exe",
-                @"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqldump.exe",
-                @"C:\Program Files\MySQL\MySQL Server 5.7\bin\mysqldump.exe"
-            };
-
-            foreach (string path in commonPaths)
-            {
-                if (File.Exists(path)) return path;
-            }
-
-            DialogResult result = MessageBox.Show(
-                "Программа не смогла автоматически найти утилиту 'mysqldump.exe'.\n\n" +
-                "Нажмите ОК, чтобы указать путь к ней вручную (обычно она лежит в папке bin вашего MySQL/XAMPP/OSPanel).",
-                "Поиск mysqldump.exe",
-                MessageBoxButtons.OKCancel,
-                MessageBoxIcon.Warning);
-
-            if (result == DialogResult.OK)
-            {
-                OpenFileDialog ofd = new OpenFileDialog();
-                ofd.Filter = "mysqldump.exe|mysqldump.exe";
-                ofd.Title = "Выберите файл mysqldump.exe";
-
-                if (ofd.ShowDialog() == DialogResult.OK)
-                {
-                    File.WriteAllText(configPath, ofd.FileName);
-                    return ofd.FileName;
-                }
-            }
-
-            return null;
         }
     }
 }
