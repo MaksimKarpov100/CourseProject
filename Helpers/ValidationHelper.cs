@@ -2,13 +2,16 @@
 
 namespace BoardGame_Store
 {
+    // Класс для валидации вводимых данных
     public static class ValidationHelper
     {
+        // Проверка только на русские буквы, пробелы и дефис (для ФИО)
         public static bool IsRussianText(string text)
         {
             return Regex.IsMatch(text, @"^[А-Яа-яЁё\s\-]+$");
         }
 
+        // Проверка, что в строке только цифры
         public static bool IsDigitsOnly(string text)
         {
             if (string.IsNullOrEmpty(text))
@@ -26,6 +29,7 @@ namespace BoardGame_Store
             return true;
         }
 
+        // Делает заглавной первую букву каждого слова
         public static string CapitalizeWords(string text)
         {
             if (string.IsNullOrEmpty(text) == true)
@@ -45,13 +49,14 @@ namespace BoardGame_Store
                 }
                 else if (chars[i] == ' ' || chars[i] == '-')
                 {
-                    isNewWord = true;
+                    isNewWord = true; // Следующая буква будет заглавной
                 }
             }
 
             return new string(chars);
         }
 
+        // Делает заглавной только первую букву всей строки
         public static string CapitalizeFirstLetter(string text)
         {
             if (string.IsNullOrEmpty(text) == true)
@@ -67,6 +72,7 @@ namespace BoardGame_Store
             return char.ToUpper(text[0]) + text.Substring(1);
         }
 
+        // Валидация названия игры (разрешены англ/рус буквы, цифры, пробел, дефис)
         public static bool IsValidGameTitle(string text)
         {
             if (string.IsNullOrWhiteSpace(text) == true)

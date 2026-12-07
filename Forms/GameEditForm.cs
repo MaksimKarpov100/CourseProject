@@ -10,8 +10,8 @@ namespace BoardGame_Store
 {
     public partial class GameEditForm : Form
     {
-        private int gameId = 0;
-        private byte[] imageBytes = null;
+        private int gameId = 0; // Если 0 - добавление, иначе - редактирование
+        private byte[] imageBytes = null; // Сюда сохраняем картинку
 
         public GameEditForm()
         {
@@ -32,6 +32,7 @@ namespace BoardGame_Store
             if (gameId > 0) LoadGameData();
         }
 
+        // Загружаем категории в ComboBox
         private void LoadCategories()
         {
             try
@@ -45,6 +46,7 @@ namespace BoardGame_Store
             catch (Exception ex) { MessageHelper.ShowError("Ошибка загрузки категорий: " + ex.Message); }
         }
 
+        // Загружаем данные существующего товара
         private void LoadGameData()
         {
             try
@@ -62,6 +64,7 @@ namespace BoardGame_Store
                     txtStock.Text = dt.Rows[0]["stock_quantity"].ToString();
                     cmbCategory.SelectedValue = dt.Rows[0]["category_id"];
 
+                    // Если есть картинка - загружаем её
                     if (dt.Rows[0]["image_data"] != DBNull.Value)
                     {
                         imageBytes = (byte[])dt.Rows[0]["image_data"];
@@ -74,13 +77,14 @@ namespace BoardGame_Store
                     else
                     {
                         try { pbImage.Image = Image.FromFile("Resources/picture.png"); } catch { }
-                        btnLoadImage.Text = "Загрузить картинку"; 
+                        btnLoadImage.Text = "Загрузить картинку";
                     }
                 }
             }
             catch (Exception ex) { MessageHelper.ShowError("Ошибка загрузки данных: " + ex.Message); }
         }
 
+        // Валидация ввода цены (только цифры и одна запятая/точка)
         private void txtPrice_KeyPress(object sender, KeyPressEventArgs e)
         {
             bool isDigit = char.IsDigit(e.KeyChar);
@@ -90,11 +94,13 @@ namespace BoardGame_Store
             if (isSeparator && (txtPrice.Text.Contains(",") || txtPrice.Text.Contains("."))) e.Handled = true;
         }
 
+        // Валидация количества (только цифры)
         private void txtStock_KeyPress(object sender, KeyPressEventArgs e)
         {
             if (!char.IsDigit(e.KeyChar) && !char.IsControl(e.KeyChar)) e.Handled = true;
         }
 
+        // Загрузка изображения
         private void btnLoadImage_Click(object sender, EventArgs e)
         {
             OpenFileDialog ofd = new OpenFileDialog();
@@ -106,6 +112,7 @@ namespace BoardGame_Store
                 {
                     FileInfo fileInfo = new FileInfo(ofd.FileName);
 
+                    // Проверка размера файла (максимум 5 МБ)
                     long maxFileSizeBytes = 5 * 1024 * 1024;
                     if (fileInfo.Length > maxFileSizeBytes)
                     {
@@ -113,6 +120,7 @@ namespace BoardGame_Store
                         return;
                     }
 
+                    // Генерируем уникальное имя
                     string uniqueFileName = Guid.NewGuid().ToString() + ".jpg";
 
                     using (Image originalImage = Image.FromFile(ofd.FileName))
@@ -120,6 +128,7 @@ namespace BoardGame_Store
                         int maxWidth = 800;
                         int maxHeight = 800;
 
+                        // Если разрешение слишком большое - сжимаем
                         if (originalImage.Width > maxWidth || originalImage.Height > maxHeight)
                         {
                             long targetSizeBytes = 2 * 1024 * 1024;
@@ -138,6 +147,7 @@ namespace BoardGame_Store
                         }
                         else
                         {
+                            // Если разрешение в норме, берем оригинал
                             imageBytes = File.ReadAllBytes(ofd.FileName);
                             using (MemoryStream ms = new MemoryStream(imageBytes))
                             {
@@ -146,7 +156,7 @@ namespace BoardGame_Store
                             MessageHelper.ShowInfo($"Изображение успешно загружено.\nУникальное имя: {uniqueFileName}");
                         }
 
-                        btnLoadImage.Text = "Заменить"; 
+                        btnLoadImage.Text = "Заменить";
                     }
                 }
                 catch (OutOfMemoryException)
@@ -160,18 +170,19 @@ namespace BoardGame_Store
             }
         }
 
+        // Удаление картинки
         private void btnDeleteImage_Click(object sender, EventArgs e)
         {
-            imageBytes = null;
-            pbImage.Image = null;
+            imageBytes = null; // Очищаем массив байтов
+            pbImage.Image = null; // Очищаем PictureBox
 
             try { pbImage.Image = Image.FromFile("Resources/picture.png"); } catch { }
 
-            btnLoadImage.Text = "Загрузить картинку"; 
-
+            btnLoadImage.Text = "Загрузить картинку";
             MessageHelper.ShowInfo("Изображение удалено. Не забудьте нажать 'Сохранить', чтобы применить изменения в БД.");
         }
 
+        // Сохранение товара
         private void btnSave_Click(object sender, EventArgs e)
         {
             string title = txtName.Text.Trim();
@@ -219,6 +230,7 @@ namespace BoardGame_Store
 
         private void btnCancel_Click(object sender, EventArgs e) { this.Close(); }
 
+        // Автоматически делаем первую букву заглавной
         private void txtName_TextChanged(object sender, EventArgs e)
         {
             if (string.IsNullOrEmpty(txtName.Text)) return;
@@ -231,11 +243,13 @@ namespace BoardGame_Store
             }
         }
 
+        // Метод сжатия картинки
         private byte[] CompressImage(Image originalImage, int maxWidth, int maxHeight, long maxFileSizeBytes)
         {
             int newWidth = originalImage.Width;
             int newHeight = originalImage.Height;
 
+            // Высчитываем новые пропорции
             if (newWidth > maxWidth || newHeight > maxHeight)
             {
                 double ratioX = (double)maxWidth / newWidth;
@@ -248,7 +262,7 @@ namespace BoardGame_Store
 
             using (Bitmap newBitmap = new Bitmap(originalImage, newWidth, newHeight))
             {
-                long quality = 90;
+                long quality = 90; // Начальное качество
                 byte[] resultBytes;
 
                 while (true)
@@ -263,6 +277,7 @@ namespace BoardGame_Store
                         newBitmap.Save(ms, jpgEncoder, myEncoderParameters);
                         resultBytes = ms.ToArray();
 
+                        // Если влезли в размер или качество уже плохое - выходим
                         if (resultBytes.Length <= maxFileSizeBytes || quality <= 30) break;
                         quality -= 10;
                     }
@@ -271,6 +286,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Получаем кодек для сохранения
         private ImageCodecInfo GetEncoder(ImageFormat format)
         {
             ImageCodecInfo[] codecs = ImageCodecInfo.GetImageDecoders();

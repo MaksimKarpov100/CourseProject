@@ -5,8 +5,10 @@ using MySql.Data.MySqlClient;
 
 namespace BoardGame_Store
 {
+    // Центральный класс для работы с БД. Все запросы параметризованы для защиты от SQL-инъекций
     public static class DatabaseHelper
     {
+        // Открываем соединение
         public static MySqlConnection GetConnection()
         {
             MySqlConnection conn = new MySqlConnection(DbConfig.BuildConnectionString());
@@ -14,6 +16,7 @@ namespace BoardGame_Store
             return conn;
         }
 
+        // Выполнение SELECT-запроса (возвращает таблицу)
         public static DataTable ExecuteQuery(string query, Dictionary<string, object> parameters = null)
         {
             DataTable dt = new DataTable();
@@ -22,6 +25,7 @@ namespace BoardGame_Store
             {
                 using (MySqlCommand cmd = new MySqlCommand(query, conn))
                 {
+                    // Подставляем параметры, если они переданы
                     if (parameters != null)
                     {
                         foreach (KeyValuePair<string, object> p in parameters)
@@ -40,6 +44,7 @@ namespace BoardGame_Store
             return dt;
         }
 
+        // Выполнение INSERT/UPDATE/DELETE (возвращает количество строк)
         public static int ExecuteNonQuery(string query, Dictionary<string, object> parameters = null)
         {
             using (MySqlConnection conn = GetConnection())
@@ -59,6 +64,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Выполнение запроса и получение первого значения (для COUNT, SUM и т.д.)
         public static object ExecuteScalar(string query, Dictionary<string, object> parameters = null)
         {
             using (MySqlConnection conn = GetConnection())

@@ -7,25 +7,24 @@ namespace BoardGame_Store
 {
     public partial class LoginForm : Form
     {
-        private int failedAttempts = 0;
-        private int blockSeconds = 0;
+        private int failedAttempts = 0; // Счетчик неудачных попыток
+        private int blockSeconds = 0; // Осталось секунд блокировки
         private CaptchaGenerator captchaGen = new CaptchaGenerator();
         private Timer blockTimer = new Timer();
-        private bool _isExitConfirmed = false;
-
+        private bool _isExitConfirmed = false; // Флаг, чтобы разрешить закрытие программы
 
         public LoginForm()
         {
             InitializeComponent();
 
-            blockTimer.Interval = 1000; 
+            blockTimer.Interval = 1000;
             blockTimer.Tick += BlockTimer_Tick;
-
 
             LoadCaptcha();
             UpdateLoginButtonState();
         }
 
+        // Блокируем кнопку "Войти", если поля не заполнены
         private void UpdateLoginButtonState()
         {
             bool isLoginFilled = txtLogin.Text.Trim() != "";
@@ -49,6 +48,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Генерируем новую картинку капчи
         private void LoadCaptcha()
         {
             pbCaptcha.Image = captchaGen.Generate();
@@ -56,26 +56,13 @@ namespace BoardGame_Store
             UpdateLoginButtonState();
         }
 
-        private void txtLogin_TextChanged(object sender, EventArgs e)
-        {
-            UpdateLoginButtonState();
-        }
+        private void txtLogin_TextChanged(object sender, EventArgs e) { UpdateLoginButtonState(); }
+        private void txtPassword_TextChanged(object sender, EventArgs e) { UpdateLoginButtonState(); }
+        private void txtCaptcha_TextChanged(object sender, EventArgs e) { UpdateLoginButtonState(); }
 
-        private void txtPassword_TextChanged(object sender, EventArgs e)
-        {
-            UpdateLoginButtonState();
-        }
+        private void pbCaptcha_Click(object sender, EventArgs e) { LoadCaptcha(); }
 
-        private void txtCaptcha_TextChanged(object sender, EventArgs e)
-        {
-            UpdateLoginButtonState();
-        }
-
-        private void pbCaptcha_Click(object sender, EventArgs e)
-        {
-            LoadCaptcha();
-        }
-
+        // Показать/скрыть пароль
         private void btnShowPassword_Click(object sender, EventArgs e)
         {
             if (txtPassword.PasswordChar == '●')
@@ -94,6 +81,7 @@ namespace BoardGame_Store
             settings.ShowDialog();
         }
 
+        // Подтверждение выхода
         private void btnExitApp_Click(object sender, EventArgs e)
         {
             DialogResult result = MessageBox.Show(
@@ -109,6 +97,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Блокируем закрытие крестиком, чтобы случайно не закрыть программу
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
             if (!_isExitConfirmed)
@@ -119,15 +108,13 @@ namespace BoardGame_Store
 
         private void btnLogin_Click(object sender, EventArgs e)
         {
-            if (blockSeconds > 0)
-            {
-                return;
-            }
+            if (blockSeconds > 0) return; // Если идет блокировка, ничего не делаем
 
             string login = txtLogin.Text.Trim();
             string password = txtPassword.Text;
             string captcha = txtCaptcha.Text.Trim();
 
+            // Валидация длины логина и пароля
             if (login.Length < 4 || login.Length > 32)
             {
                 lblError.Text = "Логин должен быть от 4 до 32 символов!";
@@ -142,6 +129,7 @@ namespace BoardGame_Store
                 return;
             }
 
+            // Проверка капчи
             if (pbCaptcha.Visible == true)
             {
                 if (captchaGen.Validate(captcha) == false)
@@ -150,10 +138,7 @@ namespace BoardGame_Store
                     lblError.Visible = true;
                     failedAttempts++;
 
-                    if (failedAttempts >= 3)
-                    {
-                        StartBlock();
-                    }
+                    if (failedAttempts >= 3) StartBlock();
 
                     LoadCaptcha();
                     return;
@@ -164,6 +149,7 @@ namespace BoardGame_Store
 
             try
             {
+                // Хэшируем пароль и ищем пользователя в БД
                 using (MySqlConnection conn = new MySqlConnection(DbConfig.BuildConnectionString()))
                 {
                     conn.Open();
@@ -196,6 +182,7 @@ namespace BoardGame_Store
             {
                 this.Hide();
 
+                // Открываем нужную форму в зависимости от роли
                 if (CurrentUser.Role == "Администратор")
                 {
                     MainFormAdmin adminForm = new MainFormAdmin();
@@ -212,11 +199,11 @@ namespace BoardGame_Store
                     sellerForm.ShowDialog();
                 }
 
+                // Очищаем поля и сбрасываем ошибки при выходе из системы
                 txtLogin.Clear();
                 txtPassword.Clear();
                 txtCaptcha.Clear();
                 lblError.Visible = false;
-
                 failedAttempts = 0;
                 pbCaptcha.Visible = false;
                 txtCaptcha.Visible = false;
@@ -232,7 +219,8 @@ namespace BoardGame_Store
                 lblError.Text = "Неверный логин или пароль!";
                 lblError.Visible = true;
 
-                if (failedAttempts >= 2)
+                // С 1-й ошибки показываем капчу
+                if (failedAttempts >= 1)
                 {
                     lblCaptcha.Visible = true;
                     txtCaptcha.Visible = true;
@@ -241,16 +229,15 @@ namespace BoardGame_Store
                     LoadCaptcha();
                 }
 
-                if (failedAttempts >= 3)
-                {
-                    StartBlock();
-                }
+                // С 3-й ошибки блокируем
+                if (failedAttempts >= 3) StartBlock();
 
                 txtPassword.Clear();
                 UpdateLoginButtonState();
             }
         }
 
+        // Запускаем 10-секундную блокировку
         private void StartBlock()
         {
             blockSeconds = 10;
@@ -261,6 +248,7 @@ namespace BoardGame_Store
             blockTimer.Start();
         }
 
+        // Тик таймера блокировки
         private void BlockTimer_Tick(object sender, EventArgs e)
         {
             blockSeconds--;

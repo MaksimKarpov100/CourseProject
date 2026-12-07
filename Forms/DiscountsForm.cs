@@ -6,7 +6,7 @@ namespace BoardGame_Store
 {
     public partial class DiscountsForm : Form
     {
-        private float baseWidth = 600f;
+        private float baseWidth = 600f; // Базовая ширина для масштабирования
 
         public DiscountsForm()
         {
@@ -15,6 +15,7 @@ namespace BoardGame_Store
 
         private void DiscountsForm_Load(object sender, EventArgs e)
         {
+            // Заполняем текстом правила скидок
             lblSum1.Text = "• Сумма заказа от 2 000 руб. — скидка 5%";
             lblSum2.Text = "• Сумма заказа от 5 000 руб. — скидка 10%";
             lblSum3.Text = "• Сумма заказа от 10 000 руб. — скидка 15%";
@@ -37,10 +38,12 @@ namespace BoardGame_Store
             lblExample.Text = exampleText;
         }
 
+        // Динамическое изменение шрифта при растягивании окна
         private void DiscountsForm_Resize(object sender, EventArgs e)
         {
             float scale = this.Width / baseWidth;
 
+            // Ограничиваем масштаб, чтобы не ломалось
             if (scale < 0.9f) scale = 0.9f;
             if (scale > 1.3f) scale = 1.3f;
 

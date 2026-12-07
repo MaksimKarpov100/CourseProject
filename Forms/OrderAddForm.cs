@@ -13,7 +13,7 @@ namespace BoardGame_Store
         public OrderAddForm()
         {
             InitializeComponent();
-            nudDiscount.Enabled = false;
+            nudDiscount.Enabled = false; // Скидка считается автоматически, руками менять нельзя
         }
 
         private void OrderAddForm_Load(object sender, EventArgs e)
@@ -22,15 +22,18 @@ namespace BoardGame_Store
             LoadCustomers();
             LoadGames();
 
+            // Запрещаем оформлять заказ задним числом
             dtpOrderDate.MinDate = DateTime.Today;
             dtpOrderDate.Value = DateTime.Now;
         }
 
+        // Настраиваем таблицу корзины (колонки)
         private void SetupCartGrid()
         {
             dgvOrderItems.AutoGenerateColumns = false;
             dgvOrderItems.Columns.Clear();
 
+            // Колонка для картинки
             DataGridViewImageColumn imgCol = new DataGridViewImageColumn();
             imgCol.Name = "Image";
             imgCol.HeaderText = "Фото";
@@ -38,25 +41,30 @@ namespace BoardGame_Store
             imgCol.Width = 60;
             dgvOrderItems.Columns.Add(imgCol);
 
+            // Скрытая колонка с ID товара
             DataGridViewTextBoxColumn idCol = new DataGridViewTextBoxColumn();
             idCol.Name = "ID";
             idCol.Visible = false;
             dgvOrderItems.Columns.Add(idCol);
 
+            // Название
             DataGridViewTextBoxColumn titleCol = new DataGridViewTextBoxColumn();
             titleCol.Name = "Название";
             titleCol.HeaderText = "Товар";
             titleCol.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             dgvOrderItems.Columns.Add(titleCol);
 
+            // Количество
             DataGridViewTextBoxColumn qtyCol = new DataGridViewTextBoxColumn();
             qtyCol.Name = "Кол-во";
             dgvOrderItems.Columns.Add(qtyCol);
 
+            // Цена
             DataGridViewTextBoxColumn priceCol = new DataGridViewTextBoxColumn();
             priceCol.Name = "Цена";
             dgvOrderItems.Columns.Add(priceCol);
 
+            // Сумма
             DataGridViewTextBoxColumn sumCol = new DataGridViewTextBoxColumn();
             sumCol.Name = "Сумма";
             dgvOrderItems.Columns.Add(sumCol);
@@ -68,6 +76,7 @@ namespace BoardGame_Store
             dgvOrderItems.MultiSelect = false;
         }
 
+        // Загружаем клиентов в выпадающий список
         private void LoadCustomers()
         {
             try
@@ -85,6 +94,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Загружаем игры (только те, что есть на складе)
         private void LoadGames()
         {
             try
@@ -102,6 +112,7 @@ namespace BoardGame_Store
             }
         }
 
+        // При выборе игры автоматически подставляем цену
         private void cmbGame_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (cmbGame.SelectedIndex != -1)
@@ -114,6 +125,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Добавление товара в корзину
         private void btnAddItem_Click(object sender, EventArgs e)
         {
             if (cmbGame.SelectedIndex == -1)
@@ -148,6 +160,7 @@ namespace BoardGame_Store
 
             bool itemExists = false;
 
+            // Проверяем, есть ли уже такой товар в корзине
             foreach (DataGridViewRow row in dgvOrderItems.Rows)
             {
                 if (row.Cells["ID"].Value != null && Convert.ToInt32(row.Cells["ID"].Value) == gameId)
@@ -156,6 +169,7 @@ namespace BoardGame_Store
                     int currentQty = Convert.ToInt32(row.Cells["Кол-во"].Value);
                     int newQty = currentQty + addQty;
 
+                    // Нельзя добавить больше, чем есть на складе
                     if (newQty > stock)
                     {
                         MessageHelper.ShowWarning("На складе осталось только " + stock + " шт. этого товара!");
@@ -169,6 +183,7 @@ namespace BoardGame_Store
                 }
             }
 
+            // Если товара еще нет в корзине, добавляем новую строку
             if (itemExists == false)
             {
                 if (addQty > stock)
@@ -188,6 +203,7 @@ namespace BoardGame_Store
             nudQuantity.Value = 1;
         }
 
+        // Получаем остаток товара из БД
         private int GetStockQuantity(int gameId)
         {
             try
@@ -210,6 +226,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Загружаем картинку товара
         private Image GetGameImage(int gameId)
         {
             try
@@ -235,11 +252,9 @@ namespace BoardGame_Store
                     }
                 }
             }
-            catch
-            {
+            catch { }
 
-            }
-
+            // Если картинки нет, берем заглушку
             try
             {
                 return Image.FromFile("Resources/picture.png");
@@ -250,6 +265,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Удаление позиции из корзины
         private void btnDeleteItem_Click(object sender, EventArgs e)
         {
             if (dgvOrderItems.Rows.Count == 0)
@@ -270,6 +286,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Пересчет итоговой суммы и скидки
         private void CalculateTotal()
         {
             decimal sum = 0;
@@ -282,6 +299,7 @@ namespace BoardGame_Store
                 }
             }
 
+            // Вызываем хелпер для расчета скидки по сумме и дате
             decimal discountPercent = DiscountHelper.GetDiscount(sum, dtpOrderDate.Value);
 
             nudDiscount.ValueChanged -= nudDiscount_ValueChanged;
@@ -297,11 +315,9 @@ namespace BoardGame_Store
             txtTotal.Text = txtSumWith.Text;
         }
 
-        private void nudDiscount_ValueChanged(object sender, EventArgs e)
-        {
+        private void nudDiscount_ValueChanged(object sender, EventArgs e) { }
 
-        }
-
+        // Сохранение заказа (транзакция)
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (cmbCustomer.SelectedIndex == -1)
@@ -335,6 +351,7 @@ namespace BoardGame_Store
 
             decimal totalWith = totalWithout - (totalWithout * (discount / 100));
 
+            // Открываем транзакцию для безопасного сохранения
             using (MySqlConnection conn = new MySqlConnection(DbConfig.BuildConnectionString()))
             {
                 conn.Open();
@@ -371,6 +388,7 @@ namespace BoardGame_Store
                         cmdItem.Parameters.AddWithValue("@price", price);
                         cmdItem.ExecuteNonQuery();
 
+                        // Проверяем, что товара достаточно, и списываем его
                         string sqlStock = "UPDATE board_games SET stock_quantity = stock_quantity - @qty WHERE game_id = @gid AND stock_quantity >= @qty";
                         MySqlCommand cmdStock = new MySqlCommand(sqlStock, conn, transaction);
                         cmdStock.Parameters.AddWithValue("@qty", qty);
@@ -378,6 +396,7 @@ namespace BoardGame_Store
 
                         int rowsAffected = cmdStock.ExecuteNonQuery();
 
+                        // Если ни одна строка не обновилась, значит, товара не хватило
                         if (rowsAffected == 0)
                         {
                             throw new Exception($"Недостаточно товара '{row.Cells["Название"].Value}' на складе для завершения заказа.");
@@ -391,6 +410,7 @@ namespace BoardGame_Store
                 }
                 catch (Exception ex)
                 {
+                    // В случае любой ошибки откатываем изменения
                     transaction.Rollback();
                     MessageHelper.ShowError("Ошибка сохранения: " + ex.Message);
                 }

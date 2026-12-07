@@ -12,10 +12,12 @@ namespace BoardGame_Store
         {
             InitializeComponent();
 
+            // Скрываем ID-колонки во всех таблицах
             this.dgvCategories.DataBindingComplete += (s, e) => HideId(dgvCategories);
             this.dgvCustomers.DataBindingComplete += (s, e) => HideId(dgvCustomers);
             this.dgvStatuses.DataBindingComplete += (s, e) => HideId(dgvStatuses);
 
+            // Разграничиваем доступ по ролям
             if (CurrentUser.Role == "Товаровед")
             {
                 tabCatalogs.TabPages.Remove(tabCustomers);
@@ -40,6 +42,7 @@ namespace BoardGame_Store
             LoadStatuses();
         }
 
+        // Скрываем колонку ID
         private void HideId(DataGridView dgv)
         {
             foreach (DataGridViewColumn col in dgv.Columns)
@@ -51,11 +54,9 @@ namespace BoardGame_Store
             }
         }
 
-        private void CatalogsForm_Load(object sender, EventArgs e)
-        {
-            RefreshData();
-        }
+        private void CatalogsForm_Load(object sender, EventArgs e) { RefreshData(); }
 
+        // Загрузка категорий
         private void LoadCategories()
         {
             string search = txtSearchCat.Text.Trim();
@@ -64,31 +65,22 @@ namespace BoardGame_Store
 
             if (!string.IsNullOrWhiteSpace(search) && search != "Поиск...")
             {
-                whereClause = whereClause + " AND category_name LIKE @s ";
+                whereClause += " AND category_name LIKE @s ";
                 parameters.Add("@s", "%" + search + "%");
             }
 
             string orderBy = " ORDER BY category_name ASC ";
-            if (cmbSortCat.SelectedIndex == 1)
-            {
-                orderBy = " ORDER BY category_name DESC ";
-            }
+            if (cmbSortCat.SelectedIndex == 1) orderBy = " ORDER BY category_name DESC ";
 
             string sql = "SELECT category_id AS ID, category_name AS 'Название', description AS 'Описание' FROM categories " + whereClause + orderBy;
 
-            DataTable dt = DatabaseHelper.ExecuteQuery(sql, parameters);
-            dgvCategories.DataSource = dt;
+            dgvCategories.DataSource = DatabaseHelper.ExecuteQuery(sql, parameters);
         }
 
-        private void txtSearchCat_TextChanged(object sender, EventArgs e)
-        {
-            LoadCategories();
-        }
+        private void txtSearchCat_TextChanged(object sender, EventArgs e) { LoadCategories(); }
+        private void cmbSortCat_SelectedIndexChanged(object sender, EventArgs e) { LoadCategories(); }
 
-        private void cmbSortCat_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            LoadCategories();
-        }
+        // Загрузка клиентов с маскировкой телефона
         private void LoadCustomers()
         {
             string search = txtSearchCust.Text.Trim();
@@ -97,15 +89,12 @@ namespace BoardGame_Store
 
             if (!string.IsNullOrWhiteSpace(search) && search != "Поиск...")
             {
-                whereClause = whereClause + " AND full_name LIKE @s ";
+                whereClause += " AND full_name LIKE @s ";
                 parameters.Add("@s", "%" + search + "%");
             }
 
             string orderBy = " ORDER BY full_name ASC ";
-            if (cmbSortCust.SelectedIndex == 1)
-            {
-                orderBy = " ORDER BY full_name DESC ";
-            }
+            if (cmbSortCust.SelectedIndex == 1) orderBy = " ORDER BY full_name DESC ";
 
             string sql = "SELECT customer_id AS ID, full_name AS 'ФИО', phone AS 'Телефон' FROM customers " + whereClause + orderBy;
 
@@ -128,23 +117,17 @@ namespace BoardGame_Store
             }
         }
 
-        private void txtSearchCust_TextChanged(object sender, EventArgs e)
-        {
-            LoadCustomers();
-        }
+        private void txtSearchCust_TextChanged(object sender, EventArgs e) { LoadCustomers(); }
+        private void cmbSortCust_SelectedIndexChanged(object sender, EventArgs e) { LoadCustomers(); }
 
-        private void cmbSortCust_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            LoadCustomers();
-        }
-
+        // Загрузка статусов
         private void LoadStatuses()
         {
             string sql = "SELECT status_id AS ID, status_name AS 'Название' FROM statuses";
-            DataTable dt = DatabaseHelper.ExecuteQuery(sql);
-            dgvStatuses.DataSource = dt;
+            dgvStatuses.DataSource = DatabaseHelper.ExecuteQuery(sql);
         }
 
+        // CRUD для категорий
         private void btnCatAdd_Click(object sender, EventArgs e)
         {
             CategoryEditForm form = new CategoryEditForm();
@@ -154,11 +137,7 @@ namespace BoardGame_Store
 
         private void btnCatEdit_Click(object sender, EventArgs e)
         {
-            if (dgvCategories.CurrentRow == null)
-            {
-                return;
-            }
-
+            if (dgvCategories.CurrentRow == null) return;
             int id = Convert.ToInt32(dgvCategories.CurrentRow.Cells["ID"].Value);
             CategoryEditForm form = new CategoryEditForm(id);
             form.ShowDialog();
@@ -167,10 +146,7 @@ namespace BoardGame_Store
 
         private void btnCatDelete_Click(object sender, EventArgs e)
         {
-            if (dgvCategories.CurrentRow == null)
-            {
-                return;
-            }
+            if (dgvCategories.CurrentRow == null) return;
 
             if (MessageHelper.AskConfirm("Удалить выбранную категорию?") == true)
             {
@@ -179,7 +155,6 @@ namespace BoardGame_Store
                     int id = Convert.ToInt32(dgvCategories.CurrentRow.Cells["ID"].Value);
                     Dictionary<string, object> parameters = new Dictionary<string, object>();
                     parameters.Add("@id", id);
-
                     DatabaseHelper.ExecuteNonQuery("DELETE FROM categories WHERE category_id=@id", parameters);
                     MessageHelper.ShowInfo("Категория успешно удалена!");
                     LoadCategories();
@@ -193,12 +168,10 @@ namespace BoardGame_Store
 
         private void dgvCategories_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0)
-            {
-                btnCatEdit_Click(sender, e);
-            }
+            if (e.RowIndex >= 0) btnCatEdit_Click(sender, e);
         }
 
+        // CRUD для клиентов
         private void btnCustAdd_Click(object sender, EventArgs e)
         {
             CustomerEditForm form = new CustomerEditForm();
@@ -208,11 +181,7 @@ namespace BoardGame_Store
 
         private void btnCustEdit_Click(object sender, EventArgs e)
         {
-            if (dgvCustomers.CurrentRow == null)
-            {
-                return;
-            }
-
+            if (dgvCustomers.CurrentRow == null) return;
             int id = Convert.ToInt32(dgvCustomers.CurrentRow.Cells["ID"].Value);
             CustomerEditForm form = new CustomerEditForm(id);
             form.ShowDialog();
@@ -221,10 +190,7 @@ namespace BoardGame_Store
 
         private void btnCustDelete_Click(object sender, EventArgs e)
         {
-            if (dgvCustomers.CurrentRow == null)
-            {
-                return;
-            }
+            if (dgvCustomers.CurrentRow == null) return;
 
             if (MessageHelper.AskConfirm("Удалить выбранного клиента?") == true)
             {
@@ -233,7 +199,6 @@ namespace BoardGame_Store
                     int id = Convert.ToInt32(dgvCustomers.CurrentRow.Cells["ID"].Value);
                     Dictionary<string, object> parameters = new Dictionary<string, object>();
                     parameters.Add("@id", id);
-
                     DatabaseHelper.ExecuteNonQuery("DELETE FROM customers WHERE customer_id=@id", parameters);
                     MessageHelper.ShowInfo("Клиент успешно удален!");
                     LoadCustomers();
@@ -247,10 +212,7 @@ namespace BoardGame_Store
 
         private void dgvCustomers_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0)
-            {
-                btnCustEdit_Click(sender, e);
-            }
+            if (e.RowIndex >= 0) btnCustEdit_Click(sender, e);
         }
     }
 }

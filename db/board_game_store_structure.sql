@@ -1,26 +1,17 @@
--- =====================================================
--- Структура БД «Магазин настольных игр»
--- Только таблицы. Данные — отдельно.
--- =====================================================
 
-DROP DATABASE IF EXISTS board_game_store;
-CREATE DATABASE board_game_store
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-USE board_game_store;
 
-CREATE TABLE statuses (
+CREATE TABLE IF NOT EXISTS statuses (
     status_id INT AUTO_INCREMENT PRIMARY KEY,
     status_name VARCHAR(50) NOT NULL UNIQUE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE categories (
+CREATE TABLE IF NOT EXISTS categories (
     category_id INT AUTO_INCREMENT PRIMARY KEY,
     category_name VARCHAR(100) NOT NULL UNIQUE,
     description TEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
     full_name VARCHAR(100) NOT NULL,
     login VARCHAR(32) NOT NULL UNIQUE,
@@ -30,13 +21,13 @@ CREATE TABLE users (
     registration_date DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE customers (
+CREATE TABLE IF NOT EXISTS customers (
     customer_id INT AUTO_INCREMENT PRIMARY KEY,
     full_name VARCHAR(100) NOT NULL,
     phone VARCHAR(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE board_games (
+CREATE TABLE IF NOT EXISTS board_games (
     game_id INT AUTO_INCREMENT PRIMARY KEY,
     category_id INT,
     title VARCHAR(200) NOT NULL,
@@ -51,7 +42,7 @@ CREATE TABLE board_games (
         REFERENCES categories(category_id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE orders (
+CREATE TABLE IF NOT EXISTS orders (
     order_id INT AUTO_INCREMENT PRIMARY KEY,
     customer_id INT NOT NULL,
     user_id INT NOT NULL,
@@ -71,7 +62,7 @@ CREATE TABLE orders (
         REFERENCES statuses(status_id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE order_items (
+CREATE TABLE IF NOT EXISTS order_items (
     order_item_id INT AUTO_INCREMENT PRIMARY KEY,
     order_id INT NOT NULL,
     game_id INT NOT NULL,
@@ -83,7 +74,7 @@ CREATE TABLE order_items (
         REFERENCES board_games(game_id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT INTO statuses (status_name) VALUES
+INSERT IGNORE INTO statuses (status_name) VALUES
 ('Новый'),
 ('Не готов'),
 ('Готов'),

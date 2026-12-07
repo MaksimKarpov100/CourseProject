@@ -24,21 +24,17 @@ namespace BoardGame_Store
 
         private void CustomerEditForm_Load(object sender, EventArgs e)
         {
-            if (customerId > 0)
-            {
-                LoadData();
-            }
+            if (customerId > 0) LoadData();
         }
 
+        // Загружаем данные клиента
         private void LoadData()
         {
             try
             {
                 Dictionary<string, object> parameters = new Dictionary<string, object>();
                 parameters.Add("@id", customerId);
-
                 string sql = "SELECT full_name, phone FROM customers WHERE customer_id=@id";
-
                 DataTable dt = DatabaseHelper.ExecuteQuery(sql, parameters);
 
                 if (dt.Rows.Count > 0)
@@ -47,12 +43,10 @@ namespace BoardGame_Store
                     txtPhone.Text = dt.Rows[0]["phone"].ToString();
                 }
             }
-            catch (Exception ex)
-            {
-                MessageHelper.ShowError("Ошибка загрузки данных: " + ex.Message);
-            }
+            catch (Exception ex) { MessageHelper.ShowError("Ошибка загрузки данных: " + ex.Message); }
         }
 
+        // Сохранение клиента
         private void btnSave_Click(object sender, EventArgs e)
         {
             string name = txtName.Text.Trim();
@@ -70,6 +64,7 @@ namespace BoardGame_Store
                 return;
             }
 
+            // Проверка длины телефона (маска)
             if (phone.Length < 18)
             {
                 MessageHelper.ShowWarning("Введите полный номер телефона!");
@@ -99,26 +94,16 @@ namespace BoardGame_Store
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }
-            catch (Exception ex)
-            {
-                MessageHelper.ShowError("Ошибка базы данных: " + ex.Message);
-            }
+            catch (Exception ex) { MessageHelper.ShowError("Ошибка базы данных: " + ex.Message); }
         }
 
-        private void btnCancel_Click(object sender, EventArgs e)
-        {
-            this.Close();
-        }
+        private void btnCancel_Click(object sender, EventArgs e) { this.Close(); }
 
+        // Автоматическая заглавная буква в ФИО
         private void txtName_TextChanged(object sender, EventArgs e)
         {
-            if (string.IsNullOrEmpty(txtName.Text) == true)
-            {
-                return;
-            }
-
+            if (string.IsNullOrEmpty(txtName.Text) == true) return;
             string formattedText = ValidationHelper.CapitalizeWords(txtName.Text);
-
             if (txtName.Text != formattedText)
             {
                 int cursorPosition = txtName.SelectionStart;

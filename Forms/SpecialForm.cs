@@ -6,7 +6,6 @@ using System.Windows.Forms;
 using MySql.Data.MySqlClient;
 using System.Diagnostics;
 using System.Collections.Generic;
-using System.Diagnostics;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 using System.Drawing;
@@ -33,7 +32,15 @@ namespace BoardGame_Store
 
         private void SpecialForm_Load(object sender, EventArgs e)
         {
-            txtFolder.Text = Path.Combine(Application.StartupPath, "Backups");
+            // ИСПОЛЬЗУЕМ ПАПКУ "МОИ ДОКУМЕНТЫ" ЧТОБЫ НЕ БЫЛО ОШИБКИ ДОСТУПА
+            string myDocs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            txtFolder.Text = Path.Combine(myDocs, "BoardGameStore_Backups");
+
+            if (!Directory.Exists(txtFolder.Text))
+            {
+                Directory.CreateDirectory(txtFolder.Text);
+            }
+
             RefreshBackupsList();
         }
 
@@ -95,10 +102,7 @@ namespace BoardGame_Store
                     for (int i = 0; i < dt.Columns.Count; i++)
                     {
                         sb.Append(dt.Columns[i].ColumnName);
-                        if (i < dt.Columns.Count - 1)
-                        {
-                            sb.Append(";");
-                        }
+                        if (i < dt.Columns.Count - 1) sb.Append(";");
                     }
                     sb.AppendLine();
 
@@ -107,10 +111,7 @@ namespace BoardGame_Store
                         for (int i = 0; i < dt.Columns.Count; i++)
                         {
                             sb.Append(row[i].ToString().Replace(";", ","));
-                            if (i < dt.Columns.Count - 1)
-                            {
-                                sb.Append(";");
-                            }
+                            if (i < dt.Columns.Count - 1) sb.Append(";");
                         }
                         sb.AppendLine();
                     }
@@ -184,18 +185,45 @@ namespace BoardGame_Store
 
             try
             {
-                BackupHelper backupHelper = new BackupHelper();
-                string error;
+                string mysqldump = FindMysqldumpPath();
 
-                if (backupHelper.CreateBackup(filePath, out error))
+                if (string.IsNullOrEmpty(mysqldump))
                 {
-                    Log("Бэкап создан: " + fileName);
-                    MessageHelper.ShowInfo("Бэкап успешно создан!");
-                    RefreshBackupsList();
+                    MessageHelper.ShowError("mysqldump.exe не найден!");
+                    return;
                 }
-                else
+
+                string args = $"-h {DbConfig.Server} -P {DbConfig.Port} -u {DbConfig.User} ";
+
+                if (string.IsNullOrEmpty(DbConfig.Password) == false)
                 {
-                    MessageHelper.ShowError(error);
+                    args += $"-p{DbConfig.Password} ";
+                }
+
+                args += $"--databases {DbConfig.Database} --result-file=\"{filePath}\"";
+
+                ProcessStartInfo psi = new ProcessStartInfo();
+                psi.FileName = mysqldump;
+                psi.Arguments = args;
+                psi.UseShellExecute = false;
+                psi.CreateNoWindow = true;
+                psi.RedirectStandardError = true;
+
+                using (Process process = Process.Start(psi))
+                {
+                    string errorOutput = process.StandardError.ReadToEnd();
+                    process.WaitForExit();
+
+                    if (process.ExitCode == 0)
+                    {
+                        Log("Бэкап создан: " + fileName);
+                        MessageHelper.ShowInfo("Бэкап успешно создан!");
+                        RefreshBackupsList();
+                    }
+                    else
+                    {
+                        MessageHelper.ShowError("Ошибка mysqldump:\n" + errorOutput);
+                    }
                 }
             }
             catch (Exception ex)
@@ -207,7 +235,6 @@ namespace BoardGame_Store
                 Cursor = Cursors.Default;
             }
         }
-
 
         private void btnRestore_Click(object sender, EventArgs e)
         {
@@ -244,14 +271,7 @@ namespace BoardGame_Store
                     MySqlScript script = new MySqlScript(conn, sqlScript);
                     script.Execute();
 
-                    try
-                    {
-                        DbInitializer.EnsureDefaultUsers();
-                    }
-                    catch
-                    {
-
-                    }
+                    try { DbInitializer.EnsureDefaultUsers(); } catch { }
 
                     Log("Восстановлено из " + fileName);
                     MessageHelper.ShowInfo("База данных успешно восстановлена!");
@@ -266,6 +286,7 @@ namespace BoardGame_Store
                 Cursor = Cursors.Default;
             }
         }
+
         private void btnExcel_Click(object sender, EventArgs e)
         {
             ExcelPackage.License.SetNonCommercialPersonal("Студент Курсового");
@@ -287,11 +308,9 @@ namespace BoardGame_Store
                 SaveFileDialog sfd = new SaveFileDialog();
                 sfd.Filter = "Excel документ (*.xlsx)|*.xlsx";
                 sfd.FileName = "Отчет_о_продажах_" + dtpFrom.Value.ToString("ddMMyyyy") + ".xlsx";
+                sfd.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 
-                if (sfd.ShowDialog() != DialogResult.OK)
-                {
-                    return;
-                }
+                if (sfd.ShowDialog() != DialogResult.OK) return;
 
                 using (ExcelPackage package = new ExcelPackage())
                 {
@@ -351,7 +370,7 @@ namespace BoardGame_Store
                         worksheet.Cells[row, 1].Value = r["order_id"].ToString();
                         worksheet.Cells[row, 2].Value = r["full_name"].ToString();
                         worksheet.Cells[row, 3].Value = Convert.ToDateTime(r["order_date"]).ToString("dd.MM.yyyy HH:mm");
-                        worksheet.Cells[row, 4].Value = Convert.ToDecimal(r["total_amount"]).ToString("0.00");
+                        worksheet.Cells[row, 4].Value = Convert.ToDecimal(r["total_amount"]);
 
                         totalSum += Convert.ToDecimal(r["total_amount"]);
 
@@ -374,7 +393,6 @@ namespace BoardGame_Store
                             worksheet.Cells[row, 1, row, 4].Style.Fill.PatternType = ExcelFillStyle.Solid;
                             worksheet.Cells[row, 1, row, 4].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.WhiteSmoke);
                         }
-
                         row++;
                     }
 
@@ -412,7 +430,9 @@ namespace BoardGame_Store
                     worksheet.Cells[footerRow + 1, 3].Style.Font.Color.SetColor(System.Drawing.Color.Gray);
 
                     worksheet.PrinterSettings.FitToPage = true;
-                    worksheet.PrinterSettings.Orientation = eOrientation.Portrait;
+                    worksheet.PrinterSettings.Orientation = eOrientation.Landscape;
+                    worksheet.PrinterSettings.FitToWidth = 1;
+                    worksheet.PrinterSettings.FitToHeight = 0;
 
                     FileInfo fileInfo = new FileInfo(sfd.FileName);
                     package.SaveAs(fileInfo);
@@ -435,7 +455,10 @@ namespace BoardGame_Store
 
         public string FindMysqldumpPath()
         {
-            string configPath = Path.Combine(Application.StartupPath, "mysqldump_path.txt");
+            // Сохраняем путь к mysqldump в Мои документы, чтобы избежать ошибки прав
+            string myDocs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            string configPath = Path.Combine(myDocs, "mysqldump_path.txt");
+
             if (File.Exists(configPath))
             {
                 string savedPath = File.ReadAllText(configPath).Trim();
@@ -464,10 +487,10 @@ namespace BoardGame_Store
 
             string[] commonPaths = new string[]
             {
-                     @"C:\OSPanel\modules\database\MySQL-8.0-Win10\bin\mysqldump.exe",
-                     @"C:\xampp\mysql\bin\mysqldump.exe",
-                     @"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqldump.exe",
-                     @"C:\Program Files\MySQL\MySQL Server 5.7\bin\mysqldump.exe"
+                @"C:\OSPanel\modules\database\MySQL-8.0-Win10\bin\mysqldump.exe",
+                @"C:\xampp\mysql\bin\mysqldump.exe",
+                @"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqldump.exe",
+                @"C:\Program Files\MySQL\MySQL Server 5.7\bin\mysqldump.exe"
             };
 
             foreach (string path in commonPaths)
@@ -499,4 +522,3 @@ namespace BoardGame_Store
         }
     }
 }
-    

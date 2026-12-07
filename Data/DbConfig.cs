@@ -3,6 +3,7 @@ using System.IO;
 
 namespace BoardGame_Store
 {
+    // Класс с настройками БД и методами их сохранения/загрузки
     public static class DbConfig
     {
         public static string Server = "localhost";
@@ -11,14 +12,24 @@ namespace BoardGame_Store
         public static string User = "root";
         public static string Password = "";
 
+        // Путь к файлу настроек. Используем AppData, чтобы не было ошибки прав доступа в Program Files
         private static string SettingsPath
         {
             get
             {
-                return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "db_settings.ini");
+                string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+                string folder = Path.Combine(appData, "BoardGameStore");
+
+                if (!Directory.Exists(folder))
+                {
+                    Directory.CreateDirectory(folder);
+                }
+
+                return Path.Combine(folder, "db_settings.ini");
             }
         }
 
+        // Собираем строку подключения для MySqlConnection
         public static string BuildConnectionString()
         {
             string connectionString = "Server=" + Server + ";";
@@ -32,6 +43,7 @@ namespace BoardGame_Store
             return connectionString;
         }
 
+        // Сохраняем настройки в файл
         public static void Save()
         {
             try
@@ -47,10 +59,11 @@ namespace BoardGame_Store
             }
             catch
             {
-
+                // Ошибки записи игнорируем
             }
         }
 
+        // Загружаем настройки из файла
         public static void Load()
         {
             try
@@ -71,7 +84,7 @@ namespace BoardGame_Store
             }
             catch
             {
-
+                // Ошибки чтения игнорируем
             }
         }
     }

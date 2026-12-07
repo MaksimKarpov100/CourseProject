@@ -4,16 +4,19 @@ using System.Drawing.Drawing2D;
 
 namespace BoardGame_Store
 {
+    // Класс для генерации капчи
     public class CaptchaGenerator
     {
         private string currentCode = "";
         private Random rnd = new Random();
 
+        // Генерация картинки с кодом
         public Image Generate()
         {
-            string chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            string chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Исключил похожие символы (O, 0, I, 1)
             currentCode = "";
 
+            // Генерируем 5 случайных символов
             for (int i = 0; i < 5; i++)
             {
                 currentCode += chars[rnd.Next(chars.Length)];
@@ -27,6 +30,7 @@ namespace BoardGame_Store
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
 
+                // Заливаем фон градиентом
                 using (LinearGradientBrush brush = new LinearGradientBrush(
                     new Rectangle(0, 0, width, height),
                     Color.FromArgb(240, 240, 240),
@@ -36,6 +40,7 @@ namespace BoardGame_Store
                     g.FillRectangle(brush, 0, 0, width, height);
                 }
 
+                // Добавляем шум (точки)
                 for (int i = 0; i < 400; i++)
                 {
                     int x = rnd.Next(width);
@@ -47,6 +52,7 @@ namespace BoardGame_Store
                     }
                 }
 
+                // Рисуем линии (кривые Безье) для защиты от ботов
                 for (int i = 0; i < 5; i++)
                 {
                     Pen curvePen = new Pen(Color.FromArgb(rnd.Next(50, 150), rnd.Next(50, 150), rnd.Next(50, 150)), rnd.Next(1, 3));
@@ -59,6 +65,7 @@ namespace BoardGame_Store
 
                 int startX = 15;
 
+                // Отрисовка символов с наклоном и разными шрифтами
                 foreach (char c in currentCode)
                 {
                     GraphicsState state = g.Save();
@@ -79,6 +86,7 @@ namespace BoardGame_Store
                     startX += rnd.Next(30, 38);
                 }
 
+                // Финальный слой шума поверх букв
                 for (int i = 0; i < 150; i++)
                 {
                     int x = rnd.Next(width);
@@ -94,6 +102,7 @@ namespace BoardGame_Store
             return bmp;
         }
 
+        // Сверяем введенный текст с текущим кодом (без учета регистра)
         public bool Validate(string input)
         {
             if (string.IsNullOrEmpty(input))

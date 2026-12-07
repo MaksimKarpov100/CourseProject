@@ -99,27 +99,38 @@ namespace BoardGame_Store
         {
             OpenFileDialog ofd = new OpenFileDialog();
             ofd.Filter = "SQL файлы (*.sql)|*.sql";
+            ofd.Title = "Выберите файл database.sql";
 
-            if (ofd.ShowDialog() != DialogResult.OK)
-            {
-                return;
-            }
+            if (ofd.ShowDialog() != DialogResult.OK) return;
 
             try
             {
-                string sqlScript = File.ReadAllText(ofd.FileName, Encoding.UTF8);
-                string connectionString = "Server=" + txtServer.Text.Trim() + ";Port=" + (int)nudPort.Value + ";Uid=" + txtUser.Text.Trim() + ";Pwd=" + txtPassword.Text + ";CharSet=utf8mb4;AllowPublicKeyRetrieval=True;";
+                Cursor = Cursors.WaitCursor;
 
-                using (MySqlConnection conn = new MySqlConnection(connectionString))
+                // 1. Подключаемся к серверу без указания базы данных
+                string serverConn = "Server=" + txtServer.Text.Trim() + ";Port=" + (int)nudPort.Value +
+                                    ";Uid=" + txtUser.Text.Trim() + ";Pwd=" + txtPassword.Text +
+                                    ";CharSet=utf8mb4;AllowPublicKeyRetrieval=True;";
+
+                using (MySqlConnection conn = new MySqlConnection(serverConn))
                 {
                     conn.Open();
-                    using (MySqlCommand cmd = new MySqlCommand(sqlScript, conn))
-                    {
-                        cmd.CommandTimeout = 300;
-                        cmd.ExecuteNonQuery();
-                    }
+
+                    // 2. Создаем базу данных, если её нет (с именем, которое ввел пользователь!)
+                    string dbName = txtDatabase.Text.Trim();
+                    MySqlCommand cmdCreateDb = new MySqlCommand($"CREATE DATABASE IF NOT EXISTS `{dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;", conn);
+                    cmdCreateDb.ExecuteNonQuery();
+
+                    // 3. Переключаемся на эту базу
+                    conn.ChangeDatabase(dbName);
+
+                    // 4. Читаем и выполняем SQL-скрипт с таблицами
+                    string sqlScript = File.ReadAllText(ofd.FileName, Encoding.UTF8);
+                    MySqlScript script = new MySqlScript(conn, sqlScript);
+                    script.Execute();
                 }
 
+                // 5. Сохраняем настройки в конфиг
                 DbConfig.Server = txtServer.Text.Trim();
                 DbConfig.Port = (int)nudPort.Value;
                 DbConfig.Database = txtDatabase.Text.Trim();
@@ -127,20 +138,22 @@ namespace BoardGame_Store
                 DbConfig.Password = txtPassword.Text;
                 DbConfig.Save();
 
+                // 6. Создаем пользователей по умолчанию (admin, manager, seller)
                 try
                 {
                     DbInitializer.EnsureDefaultUsers();
                 }
-                catch
-                {
+                catch { }
 
-                }
-
-                MessageHelper.ShowInfo("База восстановлена! Настройки сохранены.");
+                MessageHelper.ShowInfo("База данных и таблицы успешно созданы/восстановлены! Настройки сохранены.");
             }
             catch (Exception ex)
             {
                 MessageHelper.ShowError("Ошибка импорта SQL: " + ex.Message);
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
             }
         }
 

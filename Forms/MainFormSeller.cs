@@ -95,7 +95,7 @@ namespace BoardGame_Store
         {
             if (MessageHelper.AskConfirm("Выйти из учетной записи?") == true)
             {
-                this.Close(); 
+                this.Close();
             }
         }
     }

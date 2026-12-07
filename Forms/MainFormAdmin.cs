@@ -17,8 +17,8 @@ namespace BoardGame_Store
 
         private Timer inactivityTimer;
         private int inactivitySeconds = 0;
-        private const int TimeoutLimit = 300;
-        private bool isLoggingOut = false;
+        private const int TimeoutLimit = 300; // 5 минут бездействия
+        private bool isLoggingOut = false; // Флаг выхода из системы
 
         public MainFormAdmin()
         {
@@ -35,9 +35,11 @@ namespace BoardGame_Store
 
             SetupInactivityTimer();
 
+            // Запускаем бэкап в фоне, чтобы не вешать форму
             Task.Run(() => MakeAutoBackup());
         }
 
+        // Метод создания автоматического бэкапа при входе
         private void MakeAutoBackup()
         {
             try
@@ -77,10 +79,11 @@ namespace BoardGame_Store
             }
             catch
             {
-
+                // Ошибки бэкапа игнорируем
             }
         }
 
+        // Настройка таймера бездействия
         private void SetupInactivityTimer()
         {
             inactivityTimer = new Timer();
@@ -94,11 +97,13 @@ namespace BoardGame_Store
             this.KeyPress += ResetInactivity;
         }
 
+        // Сброс таймера при действиях пользователя
         private void ResetInactivity(object sender, EventArgs e)
         {
             inactivitySeconds = 0;
         }
 
+        // Обработчик тика таймера бездействия
         private void InactivityTimer_Tick(object sender, EventArgs e)
         {
             inactivitySeconds++;
@@ -112,7 +117,7 @@ namespace BoardGame_Store
                                 MessageBoxButtons.OK,
                                 MessageBoxIcon.Warning);
 
-                isLoggingOut = true; 
+                isLoggingOut = true;
                 this.Close();
             }
         }
@@ -126,6 +131,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Встраивание дочерних форм в вкладки
         private void LoadFormInTab(Form form, TabPage page)
         {
             form.TopLevel = false;
@@ -141,6 +147,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Обработка переключения вкладок
         private void tabMain_SelectedIndexChanged(object sender, EventArgs e)
         {
             try
@@ -215,6 +222,5 @@ namespace BoardGame_Store
                 MessageHelper.ShowError("Ошибка при переключении вкладки: " + ex.Message);
             }
         }
-
     }
 }

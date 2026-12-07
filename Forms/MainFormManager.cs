@@ -17,7 +17,7 @@ namespace BoardGame_Store
 
         private void MainFormManager_Load(object sender, EventArgs e)
         {
-            tabMain.SelectedTab = tabGames;
+            tabMain.SelectedTab = tabGames; // По умолчанию открываем товары
 
             if (gamesForm == null || gamesForm.IsDisposed)
             {
@@ -26,6 +26,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Встраивание формы в вкладку
         private void LoadFormInTab(Form form, TabPage page)
         {
             form.TopLevel = false;

@@ -5,12 +5,14 @@ using System.Windows.Forms;
 
 namespace BoardGame_Store.Helpers
 {
+    // Класс для работы с резервными копиями базы данных
     public class BackupHelper
     {
         private readonly string _configPath;
 
         public BackupHelper()
         {
+            // Сохраняем путь к настройкам в папку AppData, чтобы не было проблем с правами доступа
             string appFolder = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 "BoardGameStore");
@@ -19,6 +21,7 @@ namespace BoardGame_Store.Helpers
             _configPath = Path.Combine(appFolder, "mysqldump_path.txt");
         }
 
+        // Метод создания бэкапа через утилиту mysqldump
         public bool CreateBackup(string outputFilePath, out string error)
         {
             error = string.Empty;
@@ -30,6 +33,7 @@ namespace BoardGame_Store.Helpers
                 return false;
             }
 
+            // Формируем аргументы командной строки для подключения
             string args = "--host=" + DbConfig.Server + " --port=" + DbConfig.Port + " -u" + DbConfig.User + " ";
 
             if (!string.IsNullOrEmpty(DbConfig.Password))
@@ -39,6 +43,7 @@ namespace BoardGame_Store.Helpers
 
             args += "--databases " + DbConfig.Database + " --result-file=\"" + outputFilePath + "\"";
 
+            // Запускаем процесс в скрытом режиме
             ProcessStartInfo psi = new ProcessStartInfo();
             psi.FileName = mysqldump;
             psi.Arguments = args;
@@ -55,13 +60,16 @@ namespace BoardGame_Store.Helpers
                     return true;
                 }
 
+                // Если ошибка - читаем поток ошибок
                 error = process.StandardError.ReadToEnd();
                 return false;
             }
         }
 
+        // Ищем путь к mysqldump.exe
         public string FindMysqldumpPath()
         {
+            // Сначала проверяем, сохранен ли путь ранее
             if (File.Exists(_configPath))
             {
                 string savedPath = File.ReadAllText(_configPath).Trim();
@@ -71,6 +79,7 @@ namespace BoardGame_Store.Helpers
                 }
             }
 
+            // Если нет - сканируем диск C
             string foundPath = SearchOnDriveC(@"C:\");
             if (!string.IsNullOrEmpty(foundPath))
             {
@@ -78,11 +87,14 @@ namespace BoardGame_Store.Helpers
                 return foundPath;
             }
 
+            // Если не нашли - просим пользователя
             return AskUserForFile();
         }
 
+        // Рекурсивный поиск по папкам диска С
         private string SearchOnDriveC(string folder)
         {
+            // Пропускаем системную папку Windows, чтобы не тратить время
             if (!Directory.Exists(folder) || folder.Equals(@"C:\Windows", StringComparison.OrdinalIgnoreCase))
             {
                 return null;
@@ -96,6 +108,7 @@ namespace BoardGame_Store.Helpers
                     return files[0];
                 }
 
+                // Идем вглубь по папкам
                 foreach (string subDir in Directory.GetDirectories(folder))
                 {
                     string result = SearchOnDriveC(subDir);
@@ -107,11 +120,13 @@ namespace BoardGame_Store.Helpers
             }
             catch
             {
+                // Игнорируем папки, к которым нет доступа
             }
 
             return null;
         }
 
+        // Диалоговое окно для ручного выбора файла
         private string AskUserForFile()
         {
             DialogResult result = MessageBox.Show(
@@ -130,6 +145,7 @@ namespace BoardGame_Store.Helpers
 
                     if (ofd.ShowDialog() == DialogResult.OK)
                     {
+                        // Сохраняем выбранный путь
                         File.WriteAllText(_configPath, ofd.FileName);
                         return ofd.FileName;
                     }

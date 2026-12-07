@@ -29,6 +29,7 @@ namespace BoardGame_Store
             LoadOrderItems();
         }
 
+        // Загружаем выпадающий список статусов
         private void LoadStatuses()
         {
             try
@@ -46,6 +47,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Загружаем основную информацию о заказе
         private void LoadOrderInfo()
         {
             try
@@ -99,6 +101,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Загружаем состав заказа в таблицу
         private void LoadOrderItems()
         {
             try
@@ -121,6 +124,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Сохранение изменений в заказе
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (dtpCompletionDate.Value.Date < dtpOrderDate.Value.Date)

@@ -54,7 +54,7 @@
             // lblTitle
             // 
             this.lblTitle.Dock = System.Windows.Forms.DockStyle.Top;
-            this.lblTitle.Font = new System.Drawing.Font("Trebuchet MS", 18F, System.Drawing.FontStyle.Bold);
+            this.lblTitle.Font = new System.Drawing.Font("Trebuchet MS", 18F, System.Drawing.FontStyle.Regular); // Убран Bold
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(45)))), ((int)(((byte)(48)))));
             this.lblTitle.Location = new System.Drawing.Point(0, 0);
             this.lblTitle.Name = "lblTitle";
@@ -69,7 +69,7 @@
             this.tabCatalogs.Controls.Add(this.tabCustomers);
             this.tabCatalogs.Controls.Add(this.tabStatuses);
             this.tabCatalogs.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tabCatalogs.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
+            this.tabCatalogs.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Regular); // Убран Bold
             this.tabCatalogs.Location = new System.Drawing.Point(0, 40);
             this.tabCatalogs.Name = "tabCatalogs";
             this.tabCatalogs.SelectedIndex = 0;
@@ -155,7 +155,7 @@
             this.btnCatAdd.FlatAppearance.BorderSize = 0;
             this.btnCatAdd.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(85)))), ((int)(((byte)(85)))), ((int)(((byte)(85)))));
             this.btnCatAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCatAdd.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
+            this.btnCatAdd.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Regular); // Убран Bold
             this.btnCatAdd.ForeColor = System.Drawing.Color.White;
             this.btnCatAdd.Location = new System.Drawing.Point(10, 10);
             this.btnCatAdd.Name = "btnCatAdd";
@@ -172,7 +172,7 @@
             this.btnCatEdit.FlatAppearance.BorderSize = 0;
             this.btnCatEdit.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(85)))), ((int)(((byte)(85)))), ((int)(((byte)(85)))));
             this.btnCatEdit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCatEdit.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
+            this.btnCatEdit.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Regular); // Убран Bold
             this.btnCatEdit.ForeColor = System.Drawing.Color.White;
             this.btnCatEdit.Location = new System.Drawing.Point(170, 10);
             this.btnCatEdit.Name = "btnCatEdit";
@@ -189,7 +189,7 @@
             this.btnCatDelete.FlatAppearance.BorderSize = 0;
             this.btnCatDelete.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(85)))), ((int)(((byte)(85)))), ((int)(((byte)(85)))));
             this.btnCatDelete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCatDelete.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
+            this.btnCatDelete.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Regular); // Убран Bold
             this.btnCatDelete.ForeColor = System.Drawing.Color.White;
             this.btnCatDelete.Location = new System.Drawing.Point(330, 10);
             this.btnCatDelete.Name = "btnCatDelete";
@@ -278,7 +278,7 @@
             this.btnCustAdd.FlatAppearance.BorderSize = 0;
             this.btnCustAdd.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(85)))), ((int)(((byte)(85)))), ((int)(((byte)(85)))));
             this.btnCustAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCustAdd.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
+            this.btnCustAdd.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Regular); // Убран Bold
             this.btnCustAdd.ForeColor = System.Drawing.Color.White;
             this.btnCustAdd.Location = new System.Drawing.Point(10, 10);
             this.btnCustAdd.Name = "btnCustAdd";
@@ -295,7 +295,7 @@
             this.btnCustEdit.FlatAppearance.BorderSize = 0;
             this.btnCustEdit.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(85)))), ((int)(((byte)(85)))), ((int)(((byte)(85)))));
             this.btnCustEdit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCustEdit.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
+            this.btnCustEdit.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Regular); // Убран Bold
             this.btnCustEdit.ForeColor = System.Drawing.Color.White;
             this.btnCustEdit.Location = new System.Drawing.Point(170, 10);
             this.btnCustEdit.Name = "btnCustEdit";
@@ -312,7 +312,7 @@
             this.btnCustDelete.FlatAppearance.BorderSize = 0;
             this.btnCustDelete.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(85)))), ((int)(((byte)(85)))), ((int)(((byte)(85)))));
             this.btnCustDelete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCustDelete.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
+            this.btnCustDelete.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Regular); // Убран Bold
             this.btnCustDelete.ForeColor = System.Drawing.Color.White;
             this.btnCustDelete.Location = new System.Drawing.Point(330, 10);
             this.btnCustDelete.Name = "btnCustDelete";

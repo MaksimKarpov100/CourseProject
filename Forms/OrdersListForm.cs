@@ -24,9 +24,7 @@ namespace BoardGame_Store
         public OrdersListForm()
         {
             InitializeComponent();
-
             ApplyRolePermissions();
-
             cmbPageSize.SelectedIndex = 0;
             cmbStatus.SelectedIndex = 0;
             cmbSort.SelectedIndex = 0;
@@ -34,11 +32,9 @@ namespace BoardGame_Store
             dtpDateTo.Value = DateTime.Today;
         }
 
-        public void RefreshData()
-        {
-            LoadOrders();
-        }
+        public void RefreshData() { LoadOrders(); }
 
+        // Скрываем/показываем кнопки в зависимости от роли
         private void ApplyRolePermissions()
         {
             if (CurrentUser.Role == "Продавец")
@@ -67,11 +63,9 @@ namespace BoardGame_Store
             }
         }
 
-        private void OrdersListForm_Load(object sender, EventArgs e)
-        {
-            LoadOrders();
-        }
+        private void OrdersListForm_Load(object sender, EventArgs e) { LoadOrders(); }
 
+        // Загрузка списка заказов с учетом фильтров, сортировки и пагинации
         private void LoadOrders()
         {
             try
@@ -84,13 +78,13 @@ namespace BoardGame_Store
 
                 if (string.IsNullOrWhiteSpace(txtOrderNumber.Text) == false && txtOrderNumber.Text != "Поиск...")
                 {
-                    whereClause = whereClause + " AND o.order_id LIKE @num ";
+                    whereClause += " AND o.order_id LIKE @num ";
                     parameters.Add("@num", "%" + txtOrderNumber.Text + "%");
                 }
 
                 if (cmbStatus.SelectedIndex > 0)
                 {
-                    whereClause = whereClause + " AND s.status_name = @status ";
+                    whereClause += " AND s.status_name = @status ";
                     parameters.Add("@status", cmbStatus.SelectedItem.ToString());
                 }
 
@@ -98,30 +92,14 @@ namespace BoardGame_Store
                 totalRecords = Convert.ToInt32(DatabaseHelper.ExecuteScalar(countSql, parameters));
 
                 totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
+                if (totalPages < 1) totalPages = 1;
+                if (currentPage > totalPages) currentPage = totalPages;
 
-                if (totalPages < 1)
-                {
-                    totalPages = 1;
-                }
-
-                if (currentPage > totalPages)
-                {
-                    currentPage = totalPages;
-                }
-
+                // Сортировка
                 string orderBy = " ORDER BY o.order_id ASC ";
-                if (cmbSort.SelectedIndex == 1)
-                {
-                    orderBy = " ORDER BY o.order_date ASC ";
-                }
-                else if (cmbSort.SelectedIndex == 2)
-                {
-                    orderBy = " ORDER BY s.status_name ASC ";
-                }
-                else if (cmbSort.SelectedIndex == 3)
-                {
-                    orderBy = " ORDER BY o.total_amount ASC ";
-                }
+                if (cmbSort.SelectedIndex == 1) orderBy = " ORDER BY o.order_date ASC ";
+                else if (cmbSort.SelectedIndex == 2) orderBy = " ORDER BY s.status_name ASC ";
+                else if (cmbSort.SelectedIndex == 3) orderBy = " ORDER BY o.total_amount ASC ";
 
                 string sqlData = "SELECT o.order_id AS 'Номер', c.full_name AS 'Клиент', o.order_date AS 'Дата', " +
                                  "s.status_name AS 'Статус', o.discount AS 'Скидка', o.total_amount AS 'Сумма' " +
@@ -138,36 +116,22 @@ namespace BoardGame_Store
                 lblCount.Text = "Количество записей: " + totalRecords;
                 lblPageInfo.Text = "Страница " + currentPage + " из " + totalPages;
             }
-            catch (Exception ex)
-            {
-                MessageHelper.ShowError("Ошибка загрузки заказов: " + ex.Message);
-            }
+            catch (Exception ex) { MessageHelper.ShowError("Ошибка загрузки заказов: " + ex.Message); }
         }
 
+        // Подсветка статусов разными цветами
         private void dgvOrders_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (dgvOrders.Columns[e.ColumnIndex].Name == "Статус" && e.Value != null)
             {
                 string status = e.Value.ToString();
-
-                if (status == "Новый")
-                {
-                    e.CellStyle.BackColor = Color.FromArgb(255, 245, 200);
-                    e.CellStyle.ForeColor = Color.DarkGoldenrod;
-                }
-                else if (status == "Готов")
-                {
-                    e.CellStyle.BackColor = Color.FromArgb(200, 240, 210);
-                    e.CellStyle.ForeColor = Color.DarkGreen;
-                }
-                else if (status == "Отменён")
-                {
-                    e.CellStyle.BackColor = Color.FromArgb(250, 210, 210);
-                    e.CellStyle.ForeColor = Color.DarkRed;
-                }
+                if (status == "Новый") { e.CellStyle.BackColor = Color.FromArgb(255, 245, 200); e.CellStyle.ForeColor = Color.DarkGoldenrod; }
+                else if (status == "Готов") { e.CellStyle.BackColor = Color.FromArgb(200, 240, 210); e.CellStyle.ForeColor = Color.DarkGreen; }
+                else if (status == "Отменён") { e.CellStyle.BackColor = Color.FromArgb(250, 210, 210); e.CellStyle.ForeColor = Color.DarkRed; }
             }
         }
 
+        // Загружаем состав выбранного заказа (Связь Master-Detail)
         private void LoadOrderContent(int orderId)
         {
             try
@@ -196,104 +160,24 @@ namespace BoardGame_Store
                     txtTotal.Text = Convert.ToDecimal(dtOrder.Rows[0]["total_amount"]).ToString("0.00");
                 }
             }
-            catch (Exception ex)
-            {
-                MessageHelper.ShowError("Ошибка загрузки состава заказа: " + ex.Message);
-            }
+            catch (Exception ex) { MessageHelper.ShowError("Ошибка загрузки состава: " + ex.Message); }
         }
 
-        private void txtOrderNumber_TextChanged(object sender, EventArgs e)
-        {
-            if (txtOrderNumber.Text != "Поиск...")
-            {
-                currentPage = 1;
-                LoadOrders();
-            }
-        }
+        // Обработчики фильтров и поиска
+        private void txtOrderNumber_TextChanged(object sender, EventArgs e) { if (txtOrderNumber.Text != "Поиск...") { currentPage = 1; LoadOrders(); } }
+        private void txtOrderNumber_Enter(object sender, EventArgs e) { if (txtOrderNumber.Text == "Поиск...") { txtOrderNumber.Text = ""; txtOrderNumber.ForeColor = Color.Black; } }
+        private void txtOrderNumber_Leave(object sender, EventArgs e) { if (string.IsNullOrWhiteSpace(txtOrderNumber.Text)) { txtOrderNumber.Text = "Поиск..."; txtOrderNumber.ForeColor = Color.Gray; } }
+        private void cmbStatus_SelectedIndexChanged(object sender, EventArgs e) { currentPage = 1; LoadOrders(); }
+        private void cmbSort_SelectedIndexChanged(object sender, EventArgs e) { LoadOrders(); }
+        private void dtpDateFrom_ValueChanged(object sender, EventArgs e) { currentPage = 1; LoadOrders(); }
+        private void dtpDateTo_ValueChanged(object sender, EventArgs e) { currentPage = 1; LoadOrders(); }
+        private void cmbPageSize_SelectedIndexChanged(object sender, EventArgs e) { if (cmbPageSize.SelectedItem != null) { pageSize = int.Parse(cmbPageSize.SelectedItem.ToString()); currentPage = 1; LoadOrders(); } }
+        private void btnFirst_Click(object sender, EventArgs e) { currentPage = 1; LoadOrders(); }
+        private void btnPrev_Click(object sender, EventArgs e) { if (currentPage > 1) currentPage--; LoadOrders(); }
+        private void btnNext_Click(object sender, EventArgs e) { if (currentPage < totalPages) currentPage++; LoadOrders(); }
+        private void btnLast_Click(object sender, EventArgs e) { currentPage = totalPages; LoadOrders(); }
 
-        private void txtOrderNumber_Enter(object sender, EventArgs e)
-        {
-            if (txtOrderNumber.Text == "Поиск...")
-            {
-                txtOrderNumber.Text = "";
-                txtOrderNumber.ForeColor = Color.Black;
-            }
-        }
-
-        private void txtOrderNumber_Leave(object sender, EventArgs e)
-        {
-            if (string.IsNullOrWhiteSpace(txtOrderNumber.Text) == true)
-            {
-                txtOrderNumber.Text = "Поиск...";
-                txtOrderNumber.ForeColor = Color.Gray;
-            }
-        }
-
-        private void cmbStatus_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            currentPage = 1;
-            LoadOrders();
-        }
-
-        private void cmbSort_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            LoadOrders();
-        }
-
-        private void dtpDateFrom_ValueChanged(object sender, EventArgs e)
-        {
-            currentPage = 1;
-            LoadOrders();
-        }
-
-        private void dtpDateTo_ValueChanged(object sender, EventArgs e)
-        {
-            currentPage = 1;
-            LoadOrders();
-        }
-
-        private void cmbPageSize_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (cmbPageSize.SelectedItem != null)
-            {
-                pageSize = int.Parse(cmbPageSize.SelectedItem.ToString());
-                currentPage = 1;
-                LoadOrders();
-            }
-        }
-
-        private void btnFirst_Click(object sender, EventArgs e)
-        {
-            currentPage = 1;
-            LoadOrders();
-        }
-
-        private void btnPrev_Click(object sender, EventArgs e)
-        {
-            if (currentPage > 1)
-            {
-                currentPage--;
-            }
-
-            LoadOrders();
-        }
-
-        private void btnNext_Click(object sender, EventArgs e)
-        {
-            if (currentPage < totalPages)
-            {
-                currentPage++;
-            }
-
-            LoadOrders();
-        }
-
-        private void btnLast_Click(object sender, EventArgs e)
-        {
-            currentPage = totalPages;
-            LoadOrders();
-        }
-
+        // Сброс фильтров
         private void btnReset_Click(object sender, EventArgs e)
         {
             txtOrderNumber.Text = "Поиск...";
@@ -305,72 +189,45 @@ namespace BoardGame_Store
             LoadOrders();
         }
 
+        // При клике на заказ загружаем его состав
         private void dgvOrders_SelectionChanged(object sender, EventArgs e)
         {
-            if (dgvOrders.CurrentRow == null)
-            {
-                return;
-            }
-
+            if (dgvOrders.CurrentRow == null) return;
             selectedOrderId = Convert.ToInt32(dgvOrders.CurrentRow.Cells["Номер"].Value);
             LoadOrderContent(selectedOrderId);
         }
 
-        private void btnAdd_Click(object sender, EventArgs e)
-        {
-            OrderAddForm form = new OrderAddForm();
-            form.ShowDialog();
-            LoadOrders();
-        }
+        private void btnAdd_Click(object sender, EventArgs e) { OrderAddForm form = new OrderAddForm(); form.ShowDialog(); LoadOrders(); }
 
         private void btnEdit_Click(object sender, EventArgs e)
         {
-            if (selectedOrderId == 0)
-            {
-                MessageHelper.ShowWarning("Выберите заказ для редактирования!");
-                return;
-            }
-
-            OrderEditForm form = new OrderEditForm(selectedOrderId);
-            form.ShowDialog();
-            LoadOrders();
+            if (selectedOrderId == 0) { MessageHelper.ShowWarning("Выберите заказ!"); return; }
+            OrderEditForm form = new OrderEditForm(selectedOrderId); form.ShowDialog(); LoadOrders();
         }
 
+        // Удаление заказа (сначала удаляем состав, потом сам заказ)
         private void btnDelete_Click(object sender, EventArgs e)
         {
-            if (selectedOrderId == 0)
-            {
-                MessageHelper.ShowWarning("Выберите заказ для удаления!");
-                return;
-            }
-
-            if (MessageHelper.AskConfirm("Удалить выбранный заказ?") == true)
+            if (selectedOrderId == 0) { MessageHelper.ShowWarning("Выберите заказ!"); return; }
+            if (MessageHelper.AskConfirm("Удалить выбранный заказ?"))
             {
                 try
                 {
                     Dictionary<string, object> parameters = new Dictionary<string, object>();
                     parameters.Add("@id", selectedOrderId);
-
                     DatabaseHelper.ExecuteNonQuery("DELETE FROM order_items WHERE order_id=@id", parameters);
                     DatabaseHelper.ExecuteNonQuery("DELETE FROM orders WHERE order_id=@id", parameters);
-
                     MessageHelper.ShowInfo("Заказ успешно удален!");
                     LoadOrders();
                 }
-                catch (Exception ex)
-                {
-                    MessageHelper.ShowError("Ошибка удаления: " + ex.Message);
-                }
+                catch (Exception ex) { MessageHelper.ShowError("Ошибка удаления: " + ex.Message); }
             }
         }
 
+        // Генерация чека в Word
         private void btnWord_Click(object sender, EventArgs e)
         {
-            if (selectedOrderId == 0)
-            {
-                MessageHelper.ShowWarning("Выберите заказ для печати чека!");
-                return;
-            }
+            if (selectedOrderId == 0) { MessageHelper.ShowWarning("Выберите заказ для печати чека!"); return; }
 
             try
             {
@@ -379,12 +236,7 @@ namespace BoardGame_Store
 
                 string sqlOrder = "SELECT c.full_name, o.order_date, o.total_amount FROM orders o JOIN customers c ON o.customer_id = c.customer_id WHERE o.order_id = @id";
                 DataTable dtOrder = DatabaseHelper.ExecuteQuery(sqlOrder, pOrder);
-
-                if (dtOrder.Rows.Count == 0)
-                {
-                    MessageHelper.ShowWarning("Данные о заказе не найдены.");
-                    return;
-                }
+                if (dtOrder.Rows.Count == 0) return;
 
                 string customerName = dtOrder.Rows[0]["full_name"].ToString();
                 string orderDate = Convert.ToDateTime(dtOrder.Rows[0]["order_date"]).ToString("dd.MM.yyyy HH:mm");
@@ -403,13 +255,10 @@ namespace BoardGame_Store
                 if (File.Exists(sfd.FileName))
                 {
                     try { File.Delete(sfd.FileName); }
-                    catch
-                    {
-                        MessageHelper.ShowWarning("Файл открыт в другой программе. Закройте его и попробуйте снова.");
-                        return;
-                    }
+                    catch { MessageHelper.ShowWarning("Файл открыт. Закройте его."); return; }
                 }
 
+                // Создаем документ
                 using (DocX document = DocX.Create(sfd.FileName))
                 {
                     document.SetDefaultFont(new Xceed.Document.NET.Font("Arial"), 11);
@@ -443,11 +292,11 @@ namespace BoardGame_Store
                     table.Design = TableDesign.TableGrid;
                     table.Alignment = Alignment.center;
 
-                    table.Rows[0].Cells[0].Width = 35; 
-                    table.Rows[0].Cells[1].Width = 250; 
-                    table.Rows[0].Cells[2].Width = 60;  
-                    table.Rows[0].Cells[3].Width = 80; 
-                    table.Rows[0].Cells[4].Width = 90;  
+                    table.Rows[0].Cells[0].Width = 35;
+                    table.Rows[0].Cells[1].Width = 250;
+                    table.Rows[0].Cells[2].Width = 60;
+                    table.Rows[0].Cells[3].Width = 80;
+                    table.Rows[0].Cells[4].Width = 90;
 
                     Xceed.Drawing.Color headerBgColor = Xceed.Drawing.Color.LightGray;
 
@@ -457,74 +306,56 @@ namespace BoardGame_Store
                         table.Rows[0].Cells[i].Paragraphs[0].Alignment = Alignment.center;
                     }
 
-                    var p0 = table.Rows[0].Cells[0].Paragraphs[0];
-                    p0.Append("№").Bold();
+                    var p0 = table.Rows[0].Cells[0].Paragraphs[0]; p0.Append("№").Bold();
+                    var p1 = table.Rows[0].Cells[1].Paragraphs[0]; p1.Append("Наименование товара").Bold();
+                    var p2 = table.Rows[0].Cells[2].Paragraphs[0]; p2.Append("Кол-во").Bold();
+                    var p3 = table.Rows[0].Cells[3].Paragraphs[0]; p3.Append("Цена").Bold();
+                    var p4 = table.Rows[0].Cells[4].Paragraphs[0]; p4.Append("Сумма").Bold();
 
-                    var p1 = table.Rows[0].Cells[1].Paragraphs[0];
-                    p1.Append("Наименование товара").Bold();
-
-                    var p2 = table.Rows[0].Cells[2].Paragraphs[0];
-                    p2.Append("Кол-во").Bold();
-
-                    var p3 = table.Rows[0].Cells[3].Paragraphs[0];
-                    p3.Append("Цена").Bold();
-
-                    var p4 = table.Rows[0].Cells[4].Paragraphs[0];
-                    p4.Append("Сумма").Bold();
-
-                    // Заполнение данными
                     for (int i = 0; i < dtItems.Rows.Count; i++)
                     {
                         var rNum = table.Rows[i + 1].Cells[0].Paragraphs[0];
-                        rNum.Append((i + 1).ToString());
-                        rNum.Alignment = Alignment.center;
+                        rNum.Append((i + 1).ToString()); rNum.Alignment = Alignment.center;
 
                         var rTitle = table.Rows[i + 1].Cells[1].Paragraphs[0];
                         rTitle.Append(dtItems.Rows[i]["title"].ToString());
 
                         var rQty = table.Rows[i + 1].Cells[2].Paragraphs[0];
-                        rQty.Append(dtItems.Rows[i]["quantity"].ToString());
-                        rQty.Alignment = Alignment.center;
+                        rQty.Append(dtItems.Rows[i]["quantity"].ToString()); rQty.Alignment = Alignment.center;
 
                         var rPrice = table.Rows[i + 1].Cells[3].Paragraphs[0];
-                        rPrice.Append(Convert.ToDecimal(dtItems.Rows[i]["unit_price"]).ToString("0.00"));
-                        rPrice.Alignment = Alignment.right;
+                        rPrice.Append(Convert.ToDecimal(dtItems.Rows[i]["unit_price"]).ToString("0.00")); rPrice.Alignment = Alignment.right;
 
                         var rTotal = table.Rows[i + 1].Cells[4].Paragraphs[0];
-                        rTotal.Append(Convert.ToDecimal(dtItems.Rows[i]["item_total"]).ToString("0.00"));
-                        rTotal.Alignment = Alignment.right;
+                        rTotal.Append(Convert.ToDecimal(dtItems.Rows[i]["item_total"]).ToString("0.00")); rTotal.Alignment = Alignment.right;
                     }
 
                     int lastRow = rows - 1;
 
-                    // 1. Сначала записываем итоговую сумму в 5-ю ячейку (индекс 4)
+                    // Сначала пишем ИТОГО, потом объединяем ячейки, чтобы не вылетела ошибка
                     var pItogoValue = table.Rows[lastRow].Cells[4].Paragraphs[0];
                     pItogoValue.Append(totalSum.ToString("0.00") + " руб.").Bold();
                     pItogoValue.Alignment = Alignment.right;
 
-                    // 2. Только ПОСЛЕ этого объединяем 3-ю и 4-ю ячейки (индексы 2 и 3)
                     table.Rows[lastRow].MergeCells(2, 3);
 
-                    // 3. Теперь пишем текст в объединенную ячейку (она имеет индекс 2)
                     var pItogoLabel = table.Rows[lastRow].Cells[2].Paragraphs[0];
                     pItogoLabel.Append("ИТОГО К ОПЛАТЕ:").Bold();
                     pItogoLabel.Alignment = Alignment.right;
 
-                    // Вставляем таблицу в документ
                     document.InsertTable(table);
 
-                    // --- ПОДВАЛ (ПОДПИСЬ) ---
                     var footer = document.InsertParagraph();
                     footer.AppendLine("\n\n");
                     footer.AppendLine($"Продавец: {CurrentUser.FullName}");
                     footer.AppendLine("Подпись: _______________________");
                     footer.AppendLine("\nСпасибо за покупку! Ждем вас снова.");
-
                     footer.Font("Arial").FontSize(10);
                     footer.Alignment = Alignment.left;
 
                     document.Save();
                 }
+
                 try
                 {
                     Process.Start(new ProcessStartInfo(sfd.FileName) { UseShellExecute = true });
@@ -532,14 +363,13 @@ namespace BoardGame_Store
                 }
                 catch (System.ComponentModel.Win32Exception)
                 {
-                    MessageHelper.ShowInfo($"Чек успешно сохранен!\nФайл находится по пути:\n{sfd.FileName}\n\n(Не удалось открыть автоматически, так как на ПК не установлен MS Word).");
+                    MessageHelper.ShowInfo($"Чек успешно сохранен!\nФайл находится по пути:\n{sfd.FileName}\n\n(Не удалось открыть, так как нет MS Word).");
                 }
             }
-            catch (Exception ex)
-            {
-                MessageHelper.ShowError("Ошибка формирования чека: " + ex.Message);
-            }
+            catch (Exception ex) { MessageHelper.ShowError("Ошибка формирования чека: " + ex.Message); }
         }
+
+        // Генерация отчета в Excel
         private void btnReport_Click(object sender, EventArgs e)
         {
             ExcelPackage.License.SetNonCommercialPersonal("Студент Курсового");
@@ -552,15 +382,12 @@ namespace BoardGame_Store
                 string sql = "SELECT o.order_id, c.full_name, o.order_date, o.total_amount FROM orders o JOIN customers c ON o.customer_id = c.customer_id WHERE o.order_date >= @df AND o.order_date < @dt ORDER BY o.order_date ASC";
                 DataTable dt = DatabaseHelper.ExecuteQuery(sql, parameters);
 
-                if (dt.Rows.Count == 0)
-                {
-                    MessageHelper.ShowWarning("Нет данных за выбранный период.");
-                    return;
-                }
+                if (dt.Rows.Count == 0) { MessageHelper.ShowWarning("Нет данных за выбранный период."); return; }
 
                 SaveFileDialog sfd = new SaveFileDialog();
                 sfd.Filter = "Excel документ (*.xlsx)|*.xlsx";
                 sfd.FileName = "Отчет_о_продажах_" + dtpDateFrom.Value.ToString("ddMMyyyy") + ".xlsx";
+                sfd.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
 
                 if (sfd.ShowDialog() != DialogResult.OK) return;
 
@@ -573,6 +400,7 @@ namespace BoardGame_Store
                     worksheet.Column(3).Width = 22;
                     worksheet.Column(4).Width = 18;
 
+                    // Заголовки
                     worksheet.Cells["A1:D1"].Merge = true;
                     worksheet.Cells["A1"].Value = "МАГАЗИН НАСТОЛЬНЫХ ИГР";
                     worksheet.Cells["A1"].Style.Font.Name = "Arial";
@@ -600,6 +428,7 @@ namespace BoardGame_Store
                     worksheet.Cells["C6"].Value = "Дата оформления";
                     worksheet.Cells["D6"].Value = "Сумма (руб.)";
 
+                    // Стили для шапки
                     using (ExcelRange headerRange = worksheet.Cells["A6:D6"])
                     {
                         headerRange.Style.Font.Bold = true;
@@ -622,9 +451,8 @@ namespace BoardGame_Store
                         worksheet.Cells[row, 1].Value = Convert.ToInt32(r["order_id"]);
                         worksheet.Cells[row, 2].Value = r["full_name"].ToString();
                         worksheet.Cells[row, 3].Value = Convert.ToDateTime(r["order_date"]).ToString("dd.MM.yyyy HH:mm");
-
                         worksheet.Cells[row, 4].Value = Convert.ToDecimal(r["total_amount"]);
-                        worksheet.Cells[row, 4].Style.Numberformat.Format = "#,##0.00"; 
+                        worksheet.Cells[row, 4].Style.Numberformat.Format = "#,##0.00";
 
                         using (ExcelRange rowRange = worksheet.Cells[row, 1, row, 4])
                         {
@@ -635,20 +463,22 @@ namespace BoardGame_Store
                             rowRange.Style.Border.Right.Style = ExcelBorderStyle.Thin;
                         }
 
+                        // Выравнивание
                         worksheet.Cells[row, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                         worksheet.Cells[row, 2].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
                         worksheet.Cells[row, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                         worksheet.Cells[row, 4].Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
 
+                        // Чередование цветов строк (зебра)
                         if (row % 2 == 0)
                         {
                             worksheet.Cells[row, 1, row, 4].Style.Fill.PatternType = ExcelFillStyle.Solid;
-                            worksheet.Cells[row, 1, row, 4].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(245, 245, 245)); 
+                            worksheet.Cells[row, 1, row, 4].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(245, 245, 245));
                         }
-
                         row++;
                     }
 
+                    // Итоговая строка
                     worksheet.Cells[row, 3].Value = "ИТОГО:";
                     worksheet.Cells[row, 4].Formula = $"SUM(D7:D{row - 1})";
                     worksheet.Cells[row, 4].Style.Numberformat.Format = "#,##0.00";
@@ -670,7 +500,7 @@ namespace BoardGame_Store
                     worksheet.Cells[footerRow, 1].Value = "Отчет сформирован: " + CurrentUser.FullName;
                     worksheet.Cells[footerRow, 1].Style.Font.Italic = true;
                     worksheet.Cells[footerRow, 1].Style.Font.Size = 10;
-                    worksheet.Cells[footerRow, 1, footerRow, 2].Merge = true; // Объединяем для красоты
+                    worksheet.Cells[footerRow, 1, footerRow, 2].Merge = true;
 
                     worksheet.Cells[footerRow + 1, 1].Value = "Дата формирования: " + DateTime.Now.ToString("dd.MM.yyyy HH:mm");
                     worksheet.Cells[footerRow + 1, 1].Style.Font.Italic = true;
@@ -687,6 +517,7 @@ namespace BoardGame_Store
                     worksheet.Cells[footerRow + 1, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                     worksheet.Cells[footerRow + 1, 3].Style.Font.Color.SetColor(System.Drawing.Color.Gray);
 
+                    // Настройки печати
                     worksheet.PrinterSettings.FitToPage = true;
                     worksheet.PrinterSettings.Orientation = eOrientation.Landscape;
                     worksheet.PrinterSettings.FitToWidth = 1;
@@ -699,10 +530,7 @@ namespace BoardGame_Store
                     MessageHelper.ShowInfo("Отчет успешно сформирован!");
                 }
             }
-            catch (Exception ex)
-            {
-                MessageHelper.ShowError("Ошибка формирования отчета: " + ex.Message);
-            }
+            catch (Exception ex) { MessageHelper.ShowError("Ошибка формирования отчета: " + ex.Message); }
         }
     }
 }

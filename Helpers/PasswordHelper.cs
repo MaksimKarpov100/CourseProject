@@ -3,8 +3,10 @@ using System.Text;
 
 namespace BoardGame_Store
 {
+    // Хелпер для безопасности паролей
     public static class PasswordHelper
     {
+        // Хэшируем пароль алгоритмом SHA-256
         public static string GetHash(string password)
         {
             using (SHA256 sha = SHA256.Create())
@@ -13,6 +15,7 @@ namespace BoardGame_Store
                 byte[] hash = sha.ComputeHash(bytes);
                 StringBuilder sb = new StringBuilder();
 
+                // Переводим байты в шестнадцатеричную строку
                 foreach (byte b in hash)
                 {
                     sb.Append(b.ToString("x2"));
@@ -22,6 +25,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Проверяем, совпадает ли введенный пароль с хэшем в БД
         public static bool CheckPassword(string password, string hashFromDb)
         {
             string hash = GetHash(password);

@@ -35,6 +35,7 @@ namespace BoardGame_Store
             LoadGames();
         }
 
+        // Начальные настройки фильтров
         private void SetupFilters()
         {
             cmbPageSize.SelectedIndex = 0;
@@ -42,6 +43,7 @@ namespace BoardGame_Store
             LoadCategoriesForFilters();
         }
 
+        // Скрываем кнопки редактирования для продавца
         private void ApplyRolePermissions()
         {
             if (CurrentUser.Role == "Продавец")
@@ -58,6 +60,7 @@ namespace BoardGame_Store
             LoadGames();
         }
 
+        // Заполняем фильтр категориями
         private void LoadCategoriesForFilters()
         {
             try
@@ -80,24 +83,24 @@ namespace BoardGame_Store
             }
         }
 
+        // Основной метод загрузки каталога
         private void LoadGames()
         {
-            if (isLoaded == false)
-            {
-                return;
-            }
+            if (isLoaded == false) return;
 
             try
             {
                 string whereClause = " WHERE 1=1 ";
                 Dictionary<string, object> parameters = new Dictionary<string, object>();
 
+                // Живой поиск по названию
                 if (string.IsNullOrWhiteSpace(txtSearch.Text) == false && txtSearch.Text != "Поиск...")
                 {
                     whereClause = whereClause + " AND g.title LIKE @search ";
                     parameters.Add("@search", "%" + txtSearch.Text + "%");
                 }
 
+                // Фильтр по категории
                 if (cmbCategory.SelectedIndex > 0)
                 {
                     whereClause = whereClause + " AND g.category_id = @cat ";
@@ -109,24 +112,13 @@ namespace BoardGame_Store
 
                 totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
 
-                if (totalPages < 1)
-                {
-                    totalPages = 1;
-                }
-                if (currentPage > totalPages)
-                {
-                    currentPage = totalPages;
-                }
+                if (totalPages < 1) totalPages = 1;
+                if (currentPage > totalPages) currentPage = totalPages;
 
+                // Сортировка
                 string orderBy = " ORDER BY g.title ASC ";
-                if (cmbSort.SelectedIndex == 1)
-                {
-                    orderBy = " ORDER BY g.price ASC ";
-                }
-                else if (cmbSort.SelectedIndex == 2)
-                {
-                    orderBy = " ORDER BY g.stock_quantity ASC ";
-                }
+                if (cmbSort.SelectedIndex == 1) orderBy = " ORDER BY g.price ASC ";
+                else if (cmbSort.SelectedIndex == 2) orderBy = " ORDER BY g.stock_quantity ASC ";
 
                 string sqlData = "SELECT g.game_id AS ID, g.title AS 'Название', c.category_name AS 'Категория', " +
                                  "g.price AS 'Цена', g.stock_quantity AS 'Кол-во на складе', g.image_data " +
@@ -143,8 +135,9 @@ namespace BoardGame_Store
                     dt.Columns.Add("Image", typeof(Image));
                 }
 
-                Image defaultImage = Properties.Resources.picture;
+                Image defaultImage = Properties.Resources.picture; // Заглушка
 
+                // Подгружаем картинки из BLOB
                 foreach (DataRow row in dt.Rows)
                 {
                     Image loadedImage = null;
@@ -171,24 +164,19 @@ namespace BoardGame_Store
                     row["Image"] = loadedImage ?? defaultImage;
                 }
 
-
                 dgvGames.DataSource = dt;
 
+                // Настраиваем столбцы
                 foreach (DataGridViewColumn col in dgvGames.Columns)
                 {
-                    if (col.Name == "ID" || col.Name == "image_data")
-                    {
-                        col.Visible = false;
-                    }
+                    if (col.Name == "ID" || col.Name == "image_data") col.Visible = false;
+
                     if (col.Name == "Image")
                     {
                         col.HeaderText = "Фото";
                         col.Width = 80;
                         DataGridViewImageColumn imgCol = col as DataGridViewImageColumn;
-                        if (imgCol != null)
-                        {
-                            imgCol.ImageLayout = DataGridViewImageCellLayout.Zoom;
-                        }
+                        if (imgCol != null) imgCol.ImageLayout = DataGridViewImageCellLayout.Zoom;
                     }
                 }
 
@@ -201,6 +189,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Красим строки в зависимости от остатка
         private void dgvGames_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (dgvGames.Columns[e.ColumnIndex].Name == "Кол-во на складе" && e.Value != null)
@@ -212,151 +201,58 @@ namespace BoardGame_Store
                 {
                     if (stock < 4)
                     {
-                        e.CellStyle.BackColor = Color.FromArgb(250, 210, 210);
+                        e.CellStyle.BackColor = Color.FromArgb(250, 210, 210); // Красный
                         e.CellStyle.ForeColor = Color.DarkRed;
                     }
                     else if (stock >= 4 && stock <= 10)
                     {
-                        e.CellStyle.BackColor = Color.FromArgb(255, 245, 200);
+                        e.CellStyle.BackColor = Color.FromArgb(255, 245, 200); // Желтый
                         e.CellStyle.ForeColor = Color.DarkGoldenrod;
                     }
                     else
                     {
-                        e.CellStyle.BackColor = Color.FromArgb(200, 240, 210);
+                        e.CellStyle.BackColor = Color.FromArgb(200, 240, 210); // Зеленый
                         e.CellStyle.ForeColor = Color.DarkGreen;
                     }
                 }
             }
         }
 
-        private void txtSearch_TextChanged(object sender, EventArgs e)
-        {
-            if (isLoaded == true)
-            {
-                currentPage = 1;
-                LoadGames();
-            }
-        }
-
-        private void txtSearch_Enter(object sender, EventArgs e)
-        {
-            if (txtSearch.Text == "Поиск...")
-            {
-                txtSearch.Text = "";
-                txtSearch.ForeColor = Color.Black;
-            }
-        }
-
-        private void txtSearch_Leave(object sender, EventArgs e)
-        {
-            if (string.IsNullOrWhiteSpace(txtSearch.Text))
-            {
-                txtSearch.Text = "Поиск...";
-                txtSearch.ForeColor = Color.Gray;
-            }
-        }
-
-        private void cmbCategory_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (isLoaded == true)
-            {
-                currentPage = 1;
-                LoadGames();
-            }
-        }
-
-        private void cmbSort_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (isLoaded == true)
-            {
-                LoadGames();
-            }
-        }
-
-        private void cmbPageSize_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (isLoaded == true && cmbPageSize.SelectedItem != null)
-            {
-                pageSize = int.Parse(cmbPageSize.SelectedItem.ToString());
-                currentPage = 1;
-                LoadGames();
-            }
-        }
-
-        private void btnFirst_Click(object sender, EventArgs e)
-        {
-            currentPage = 1;
-            LoadGames();
-        }
-
-        private void btnPrev_Click(object sender, EventArgs e)
-        {
-            if (currentPage > 1)
-            {
-                currentPage--;
-            }
-            LoadGames();
-        }
-
-        private void btnNext_Click(object sender, EventArgs e)
-        {
-            if (currentPage < totalPages)
-            {
-                currentPage++;
-            }
-            LoadGames();
-        }
-
-        private void btnLast_Click(object sender, EventArgs e)
-        {
-            currentPage = totalPages;
-            LoadGames();
-        }
+        // Обработчики событий (поиск, фильтры, пагинация)
+        private void txtSearch_TextChanged(object sender, EventArgs e) { if (isLoaded) { currentPage = 1; LoadGames(); } }
+        private void txtSearch_Enter(object sender, EventArgs e) { if (txtSearch.Text == "Поиск...") { txtSearch.Text = ""; txtSearch.ForeColor = Color.Black; } }
+        private void txtSearch_Leave(object sender, EventArgs e) { if (string.IsNullOrWhiteSpace(txtSearch.Text)) { txtSearch.Text = "Поиск..."; txtSearch.ForeColor = Color.Gray; } }
+        private void cmbCategory_SelectedIndexChanged(object sender, EventArgs e) { if (isLoaded) { currentPage = 1; LoadGames(); } }
+        private void cmbSort_SelectedIndexChanged(object sender, EventArgs e) { if (isLoaded) LoadGames(); }
+        private void cmbPageSize_SelectedIndexChanged(object sender, EventArgs e) { if (isLoaded && cmbPageSize.SelectedItem != null) { pageSize = int.Parse(cmbPageSize.SelectedItem.ToString()); currentPage = 1; LoadGames(); } }
+        private void btnFirst_Click(object sender, EventArgs e) { currentPage = 1; LoadGames(); }
+        private void btnPrev_Click(object sender, EventArgs e) { if (currentPage > 1) currentPage--; LoadGames(); }
+        private void btnNext_Click(object sender, EventArgs e) { if (currentPage < totalPages) currentPage++; LoadGames(); }
+        private void btnLast_Click(object sender, EventArgs e) { currentPage = totalPages; LoadGames(); }
 
         private void dgvGames_SelectionChanged(object sender, EventArgs e)
         {
-            if (dgvGames.CurrentRow == null || dgvGames.Columns.Contains("ID") == false)
-            {
-                return;
-            }
+            if (dgvGames.CurrentRow == null || dgvGames.Columns.Contains("ID") == false) return;
             selectedGameId = Convert.ToInt32(dgvGames.CurrentRow.Cells["ID"].Value);
         }
 
         private void dgvGames_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0 && CurrentUser.Role != "Продавец")
-            {
-                btnEdit_Click(sender, e);
-            }
+            if (e.RowIndex >= 0 && CurrentUser.Role != "Продавец") btnEdit_Click(sender, e);
         }
 
-        private void btnAdd_Click(object sender, EventArgs e)
-        {
-            GameEditForm form = new GameEditForm();
-            form.ShowDialog();
-            LoadGames();
-        }
+        private void btnAdd_Click(object sender, EventArgs e) { GameEditForm form = new GameEditForm(); form.ShowDialog(); LoadGames(); }
 
         private void btnEdit_Click(object sender, EventArgs e)
         {
-            if (selectedGameId == 0)
-            {
-                MessageHelper.ShowWarning("Выберите товар для редактирования!");
-                return;
-            }
-
-            GameEditForm form = new GameEditForm(selectedGameId);
-            form.ShowDialog();
-            LoadGames();
+            if (selectedGameId == 0) { MessageHelper.ShowWarning("Выберите товар для редактирования!"); return; }
+            GameEditForm form = new GameEditForm(selectedGameId); form.ShowDialog(); LoadGames();
         }
 
+        // Удаление товара (сначала чистим order_items, чтобы не было ошибки FK)
         private void btnDelete_Click(object sender, EventArgs e)
         {
-            if (selectedGameId == 0)
-            {
-                MessageHelper.ShowWarning("Выберите товар для удаления!");
-                return;
-            }
+            if (selectedGameId == 0) { MessageHelper.ShowWarning("Выберите товар для удаления!"); return; }
 
             string message = "Удалить выбранный товар?\n(ВНИМАНИЕ: он также удалится из всех оформленных заказов!)";
 
@@ -375,10 +271,7 @@ namespace BoardGame_Store
                     MessageHelper.ShowInfo("Товар успешно удален!");
                     LoadGames();
                 }
-                catch (Exception ex)
-                {
-                    MessageHelper.ShowError("Ошибка при удалении: " + ex.Message);
-                }
+                catch (Exception ex) { MessageHelper.ShowError("Ошибка при удалении: " + ex.Message); }
             }
         }
     }

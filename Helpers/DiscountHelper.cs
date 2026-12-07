@@ -2,12 +2,15 @@
 
 namespace BoardGame_Store
 {
+    // Класс для расчета скидок
     public static class DiscountHelper
     {
+        // Считаем процент скидки в зависимости от суммы и даты
         public static decimal GetDiscount(decimal sum, DateTime date)
         {
             decimal discount = 0;
 
+            // Скидки от суммы
             if (sum >= 10000)
             {
                 discount = 15;
@@ -21,6 +24,7 @@ namespace BoardGame_Store
                 discount = 5;
             }
 
+            // Проверяем праздничные дни (если скидка меньше 15%, ставим 15%)
             if (date.Month == 12 && date.Day >= 20)
             {
                 if (discount < 15)
@@ -46,11 +50,13 @@ namespace BoardGame_Store
             return discount;
         }
 
+        // Переводим процент в рубли
         public static decimal GetDiscountAmount(decimal sum, decimal percent)
         {
             return Math.Round(sum * percent / 100, 2);
         }
 
+        // Считаем итоговую сумму к оплате
         public static decimal GetTotal(decimal sum, decimal discountAmount)
         {
             return sum - discountAmount;

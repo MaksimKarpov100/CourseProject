@@ -8,14 +8,16 @@ namespace BoardGame_Store
 {
     public partial class UserEditForm : Form
     {
-        private int userId = 0;
+        private int userId = 0; // 0 - значит добавляем нового, иначе редактируем существующего
 
+        // Конструктор для создания нового пользователя
         public UserEditForm()
         {
             InitializeComponent();
             lblTitle.Text = "Добавление пользователя";
         }
 
+        // Конструктор для редактирования (принимает ID)
         public UserEditForm(int id)
         {
             InitializeComponent();
@@ -25,12 +27,14 @@ namespace BoardGame_Store
 
         private void UserEditForm_Load(object sender, EventArgs e)
         {
+            // Если передан ID, значит это редактирование - грузим данные
             if (userId > 0)
             {
                 LoadUserData();
             }
         }
 
+        // Метод загрузки данных пользователя из БД
         private void LoadUserData()
         {
             try
@@ -43,10 +47,11 @@ namespace BoardGame_Store
 
                 if (dt.Rows.Count > 0)
                 {
+                    // Заполняем поля на форме полученными данными
                     txtName.Text = dt.Rows[0]["full_name"].ToString();
                     txtLogin.Text = dt.Rows[0]["login"].ToString();
                     cmbRole.SelectedItem = dt.Rows[0]["role"].ToString();
-                    mtxtPhone.Text = dt.Rows[0]["phone"].ToString();
+                    mtxtPhone.Text = dt.Rows[0]["phone"].ToString(); // Используем маску для телефона
                 }
             }
             catch (Exception ex)
@@ -55,26 +60,29 @@ namespace BoardGame_Store
             }
         }
 
+        // Переключение видимости пароля (иконка глазика)
         private void btnShowPass_Click(object sender, EventArgs e)
         {
             if (txtPassword.PasswordChar == '●')
             {
                 txtPassword.PasswordChar = '\0';
-                btnShowPass.Text = "🙈";
+                btnShowPass.Text = "🙈"; // Меняем иконку на "обезьянку"
             }
             else
             {
                 txtPassword.PasswordChar = '●';
-                btnShowPass.Text = "👁";
+                btnShowPass.Text = "👁"; // Возвращаем "глаз"
             }
         }
 
+        // Сохранение пользователя (добавление или обновление)
         private void btnSave_Click(object sender, EventArgs e)
         {
             string name = txtName.Text.Trim();
             string login = txtLogin.Text.Trim();
             string password = txtPassword.Text;
 
+            // Валидация ФИО
             if (string.IsNullOrWhiteSpace(name) == true)
             {
                 MessageHelper.ShowWarning("Введите ФИО!");
@@ -87,12 +95,14 @@ namespace BoardGame_Store
                 return;
             }
 
+            // Валидация длины логина
             if (login.Length < 4 || login.Length > 32)
             {
                 MessageHelper.ShowWarning("Логин должен быть от 4 до 32 символов!");
                 return;
             }
 
+            // Валидация пароля (только если создаем нового или если поле не пустое при редактировании)
             if (userId == 0 || string.IsNullOrWhiteSpace(password) == false)
             {
                 if (password.Length < 8 || password.Length > 64)
@@ -102,6 +112,7 @@ namespace BoardGame_Store
                 }
             }
 
+            // Проверка, что выбрана роль
             if (cmbRole.SelectedIndex == -1)
             {
                 MessageHelper.ShowWarning("Выберите роль!");
@@ -112,6 +123,7 @@ namespace BoardGame_Store
             {
                 if (userId == 0)
                 {
+                    // Хэшируем пароль перед сохранением
                     string hash = PasswordHelper.GetHash(password);
 
                     Dictionary<string, object> parameters = new Dictionary<string, object>();
@@ -126,6 +138,7 @@ namespace BoardGame_Store
                 }
                 else
                 {
+                    // Обновляем данные существующего пользователя
                     Dictionary<string, object> parameters = new Dictionary<string, object>();
                     parameters.Add("@n", name);
                     parameters.Add("@l", login);
@@ -133,6 +146,7 @@ namespace BoardGame_Store
                     parameters.Add("@ph", mtxtPhone.Text);
                     parameters.Add("@id", userId);
 
+                    // Если ввели новый пароль - обновляем и его, иначе оставляем старый
                     if (string.IsNullOrWhiteSpace(password) == false)
                     {
                         parameters.Add("@p", PasswordHelper.GetHash(password));
@@ -152,6 +166,7 @@ namespace BoardGame_Store
             }
             catch (MySqlException ex)
             {
+                // Обработка ошибки дубликата логина (в MySQL это код 1062)
                 if (ex.Number == 1062)
                 {
                     MessageHelper.ShowError("Пользователь с таким логином уже существует!");
@@ -172,6 +187,7 @@ namespace BoardGame_Store
             this.Close();
         }
 
+        // Автоматическое форматирование ФИО (заглавные буквы)
         private void txtName_TextChanged(object sender, EventArgs e)
         {
             if (string.IsNullOrEmpty(txtName.Text) == true)
@@ -183,6 +199,7 @@ namespace BoardGame_Store
 
             if (txtName.Text != formattedText)
             {
+                // Запоминаем позицию курсора, чтобы он не перескакивал в начало
                 int cursorPosition = txtName.SelectionStart;
                 txtName.Text = formattedText;
                 txtName.SelectionStart = cursorPosition;

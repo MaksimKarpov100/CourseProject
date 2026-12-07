@@ -12,6 +12,7 @@ namespace BoardGame_Store
             InitializeComponent();
         }
 
+        // Показать/скрыть старый пароль
         private void btnShowOld_Click(object sender, EventArgs e)
         {
             if (txtOldPass.PasswordChar == '●')
@@ -24,6 +25,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Показать/скрыть новый пароль
         private void btnShowNew_Click(object sender, EventArgs e)
         {
             if (txtNewPass.PasswordChar == '●')
@@ -36,6 +38,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Показать/скрыть подтверждение пароля
         private void btnShowConfirm_Click(object sender, EventArgs e)
         {
             if (txtConfirmPass.PasswordChar == '●')
@@ -48,6 +51,7 @@ namespace BoardGame_Store
             }
         }
 
+        // Сохранение нового пароля
         private void btnSave_Click(object sender, EventArgs e)
         {
             string oldPassword = txtOldPass.Text;
@@ -100,12 +104,14 @@ namespace BoardGame_Store
 
                 string oldHashFromDb = dt.Rows[0]["password_hash"].ToString();
 
+                // Проверяем, верный ли старый пароль
                 if (PasswordHelper.CheckPassword(oldPassword, oldHashFromDb) == false)
                 {
                     MessageHelper.ShowWarning("Неверный старый пароль!");
                     return;
                 }
 
+                // Хэшируем и сохраняем новый
                 string newHash = PasswordHelper.GetHash(newPassword);
 
                 Dictionary<string, object> updateParameters = new Dictionary<string, object>();

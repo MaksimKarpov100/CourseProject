@@ -24,21 +24,17 @@ namespace BoardGame_Store
 
         private void CategoryEditForm_Load(object sender, EventArgs e)
         {
-            if (categoryId > 0)
-            {
-                LoadData();
-            }
+            if (categoryId > 0) LoadData();
         }
 
+        // Загружаем данные текущей категории
         private void LoadData()
         {
             try
             {
                 Dictionary<string, object> parameters = new Dictionary<string, object>();
                 parameters.Add("@id", categoryId);
-
                 string sql = "SELECT category_name, description FROM categories WHERE category_id=@id";
-
                 DataTable dt = DatabaseHelper.ExecuteQuery(sql, parameters);
 
                 if (dt.Rows.Count > 0)
@@ -47,12 +43,10 @@ namespace BoardGame_Store
                     txtDesc.Text = dt.Rows[0]["description"].ToString();
                 }
             }
-            catch (Exception ex)
-            {
-                MessageHelper.ShowError("Ошибка загрузки данных: " + ex.Message);
-            }
+            catch (Exception ex) { MessageHelper.ShowError("Ошибка загрузки данных: " + ex.Message); }
         }
 
+        // Сохранение категории
         private void btnSave_Click(object sender, EventArgs e)
         {
             string name = txtName.Text.Trim();
@@ -64,6 +58,7 @@ namespace BoardGame_Store
                 return;
             }
 
+            // Проверяем, что введены только русские буквы и дефис
             if (ValidationHelper.IsRussianText(name) == false)
             {
                 MessageHelper.ShowWarning("Название должно содержать только русские буквы и дефис!");
@@ -95,6 +90,7 @@ namespace BoardGame_Store
             }
             catch (Exception ex)
             {
+                // 1062 - код ошибки дубликата в MySQL
                 if (ex.Message.Contains("1062") == true)
                 {
                     MessageHelper.ShowError("Категория с таким названием уже существует!");
@@ -106,9 +102,6 @@ namespace BoardGame_Store
             }
         }
 
-        private void btnCancel_Click(object sender, EventArgs e)
-        {
-            this.Close();
-        }
+        private void btnCancel_Click(object sender, EventArgs e) { this.Close(); }
     }
 }
