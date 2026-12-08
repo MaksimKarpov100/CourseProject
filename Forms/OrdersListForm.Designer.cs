@@ -280,6 +280,12 @@
             this.dgvOrders.TabIndex = 2;
             this.dgvOrders.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvOrders_CellFormatting);
             this.dgvOrders.SelectionChanged += new System.EventHandler(this.dgvOrders_SelectionChanged);
+            this.dgvOrders.AllowUserToAddRows = false;
+            this.dgvOrders.AllowUserToDeleteRows = false;
+            this.dgvOrders.AllowUserToOrderColumns = false;
+            this.dgvOrders.ReadOnly = true;
+            this.dgvOrders.EditMode = System.Windows.Forms.DataGridViewEditMode.EditProgrammatically;
+            this.dgvOrders.MultiSelect = false;
             // 
             // lblCount
             // 
@@ -453,6 +459,13 @@
             this.dgvContent.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvContent.Size = new System.Drawing.Size(718, 120);
             this.dgvContent.TabIndex = 6;
+            this.dgvContent.AllowUserToAddRows = false;
+            this.dgvContent.AllowUserToDeleteRows = false;
+            this.dgvContent.AllowUserToOrderColumns = false;
+            this.dgvContent.ReadOnly = true;
+            this.dgvContent.EditMode = System.Windows.Forms.DataGridViewEditMode.EditProgrammatically;
+            this.dgvContent.MultiSelect = false;
+            this.dgvContent.RowHeadersVisible = false;
             // 
             // panelCalc
             // 

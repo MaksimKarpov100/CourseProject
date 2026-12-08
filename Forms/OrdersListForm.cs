@@ -2,6 +2,7 @@
 using System.Data;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 using System.Collections.Generic;
@@ -21,6 +22,9 @@ namespace BoardGame_Store
         private int totalPages = 1;
         private int selectedOrderId = 0;
 
+        // Флаг, чтобы не срабатывал TextChanged, пока ставим "Поиск..."
+        private bool suppressOrderNumberEvents = false;
+
         public OrdersListForm()
         {
             InitializeComponent();
@@ -30,9 +34,43 @@ namespace BoardGame_Store
             cmbSort.SelectedIndex = 0;
             dtpDateFrom.Value = DateTime.Today.AddMonths(-3);
             dtpDateTo.Value = DateTime.Today;
+
+            // Запрет выбора "будущих" дат в фильтре
+            dtpDateFrom.MaxDate = DateTime.Today;
+            dtpDateTo.MaxDate = DateTime.Today;
+
+            // Запрет удаления строк клавишей Delete
+            dgvOrders.KeyDown += Grid_KeyDown;
+            dgvContent.KeyDown += Grid_KeyDown;
+
+            // Ввод только цифр в номер заказа
+            txtOrderNumber.KeyPress += txtOrderNumber_KeyPress;
         }
 
         public void RefreshData() { LoadOrders(); }
+
+        // ===== Запрет удаления строк клавишей Delete =====
+        private void Grid_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Delete)
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+            }
+        }
+
+        // ===== Ввод только цифр в номер заказа (нажатие клавиши) =====
+        private void txtOrderNumber_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // Управляющие клавиши (Backspace, Enter, стрелки, Ctrl+C/V и т.п.) — разрешены
+            if (char.IsControl(e.KeyChar)) return;
+
+            // Разрешаем только цифры
+            if (!char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true;
+            }
+        }
 
         // Скрываем/показываем кнопки в зависимости от роли
         private void ApplyRolePermissions()
@@ -163,10 +201,51 @@ namespace BoardGame_Store
             catch (Exception ex) { MessageHelper.ShowError("Ошибка загрузки состава: " + ex.Message); }
         }
 
-        // Обработчики фильтров и поиска
-        private void txtOrderNumber_TextChanged(object sender, EventArgs e) { if (txtOrderNumber.Text != "Поиск...") { currentPage = 1; LoadOrders(); } }
-        private void txtOrderNumber_Enter(object sender, EventArgs e) { if (txtOrderNumber.Text == "Поиск...") { txtOrderNumber.Text = ""; txtOrderNumber.ForeColor = Color.Black; } }
-        private void txtOrderNumber_Leave(object sender, EventArgs e) { if (string.IsNullOrWhiteSpace(txtOrderNumber.Text)) { txtOrderNumber.Text = "Поиск..."; txtOrderNumber.ForeColor = Color.Gray; } }
+        // ===== Поиск по номеру: фильтруем даже вставку из буфера =====
+        private void txtOrderNumber_TextChanged(object sender, EventArgs e)
+        {
+            if (suppressOrderNumberEvents) return;
+            if (txtOrderNumber.Text == "Поиск...") return;
+
+            string digitsOnly = new string(txtOrderNumber.Text.Where(char.IsDigit).ToArray());
+
+            if (txtOrderNumber.Text != digitsOnly)
+            {
+                suppressOrderNumberEvents = true;
+                int cursor = txtOrderNumber.SelectionStart;
+                txtOrderNumber.Text = digitsOnly;
+                // Ставим курсор в конец (или в прежнюю позицию, если возможно)
+                txtOrderNumber.SelectionStart = Math.Min(cursor, txtOrderNumber.Text.Length);
+                suppressOrderNumberEvents = false;
+                return;
+            }
+
+            currentPage = 1;
+            LoadOrders();
+        }
+
+        private void txtOrderNumber_Enter(object sender, EventArgs e)
+        {
+            if (txtOrderNumber.Text == "Поиск...")
+            {
+                suppressOrderNumberEvents = true;
+                txtOrderNumber.Text = "";
+                txtOrderNumber.ForeColor = Color.Black;
+                suppressOrderNumberEvents = false;
+            }
+        }
+
+        private void txtOrderNumber_Leave(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtOrderNumber.Text))
+            {
+                suppressOrderNumberEvents = true;
+                txtOrderNumber.Text = "Поиск...";
+                txtOrderNumber.ForeColor = Color.Gray;
+                suppressOrderNumberEvents = false;
+            }
+        }
+
         private void cmbStatus_SelectedIndexChanged(object sender, EventArgs e) { currentPage = 1; LoadOrders(); }
         private void cmbSort_SelectedIndexChanged(object sender, EventArgs e) { LoadOrders(); }
         private void dtpDateFrom_ValueChanged(object sender, EventArgs e) { currentPage = 1; LoadOrders(); }
@@ -180,7 +259,11 @@ namespace BoardGame_Store
         // Сброс фильтров
         private void btnReset_Click(object sender, EventArgs e)
         {
+            suppressOrderNumberEvents = true;
             txtOrderNumber.Text = "Поиск...";
+            txtOrderNumber.ForeColor = Color.Gray;
+            suppressOrderNumberEvents = false;
+
             cmbStatus.SelectedIndex = 0;
             cmbSort.SelectedIndex = 0;
             dtpDateFrom.Value = DateTime.Today.AddMonths(-3);
@@ -258,7 +341,6 @@ namespace BoardGame_Store
                     catch { MessageHelper.ShowWarning("Файл открыт. Закройте его."); return; }
                 }
 
-                // Создаем документ
                 using (DocX document = DocX.Create(sfd.FileName))
                 {
                     document.SetDefaultFont(new Xceed.Document.NET.Font("Arial"), 11);
@@ -332,7 +414,6 @@ namespace BoardGame_Store
 
                     int lastRow = rows - 1;
 
-                    // Сначала пишем ИТОГО, потом объединяем ячейки, чтобы не вылетела ошибка
                     var pItogoValue = table.Rows[lastRow].Cells[4].Paragraphs[0];
                     pItogoValue.Append(totalSum.ToString("0.00") + " руб.").Bold();
                     pItogoValue.Alignment = Alignment.right;
@@ -400,7 +481,6 @@ namespace BoardGame_Store
                     worksheet.Column(3).Width = 22;
                     worksheet.Column(4).Width = 18;
 
-                    // Заголовки
                     worksheet.Cells["A1:D1"].Merge = true;
                     worksheet.Cells["A1"].Value = "МАГАЗИН НАСТОЛЬНЫХ ИГР";
                     worksheet.Cells["A1"].Style.Font.Name = "Arial";
@@ -428,7 +508,6 @@ namespace BoardGame_Store
                     worksheet.Cells["C6"].Value = "Дата оформления";
                     worksheet.Cells["D6"].Value = "Сумма (руб.)";
 
-                    // Стили для шапки
                     using (ExcelRange headerRange = worksheet.Cells["A6:D6"])
                     {
                         headerRange.Style.Font.Bold = true;
@@ -463,13 +542,11 @@ namespace BoardGame_Store
                             rowRange.Style.Border.Right.Style = ExcelBorderStyle.Thin;
                         }
 
-                        // Выравнивание
                         worksheet.Cells[row, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                         worksheet.Cells[row, 2].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
                         worksheet.Cells[row, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                         worksheet.Cells[row, 4].Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
 
-                        // Чередование цветов строк (зебра)
                         if (row % 2 == 0)
                         {
                             worksheet.Cells[row, 1, row, 4].Style.Fill.PatternType = ExcelFillStyle.Solid;
@@ -478,7 +555,6 @@ namespace BoardGame_Store
                         row++;
                     }
 
-                    // Итоговая строка
                     worksheet.Cells[row, 3].Value = "ИТОГО:";
                     worksheet.Cells[row, 4].Formula = $"SUM(D7:D{row - 1})";
                     worksheet.Cells[row, 4].Style.Numberformat.Format = "#,##0.00";
@@ -517,7 +593,6 @@ namespace BoardGame_Store
                     worksheet.Cells[footerRow + 1, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                     worksheet.Cells[footerRow + 1, 3].Style.Font.Color.SetColor(System.Drawing.Color.Gray);
 
-                    // Настройки печати
                     worksheet.PrinterSettings.FitToPage = true;
                     worksheet.PrinterSettings.Orientation = eOrientation.Landscape;
                     worksheet.PrinterSettings.FitToWidth = 1;

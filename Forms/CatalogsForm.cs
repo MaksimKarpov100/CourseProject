@@ -12,7 +12,16 @@ namespace BoardGame_Store
         {
             InitializeComponent();
 
-            // Скрываем ID-колонки во всех таблицах
+            // Запрет удаления строк клавишей Delete
+            dgvCategories.KeyDown += Grid_KeyDown;
+            dgvCustomers.KeyDown += Grid_KeyDown;
+            dgvStatuses.KeyDown += Grid_KeyDown;
+
+            // Валидация поиска — только буквы, пробел и тире
+            txtSearchCat.KeyPress += SearchTextBox_KeyPress;
+            txtSearchCust.KeyPress += SearchTextBox_KeyPress;
+
+            // Скрываем ID-колонки
             this.dgvCategories.DataBindingComplete += (s, e) => HideId(dgvCategories);
             this.dgvCustomers.DataBindingComplete += (s, e) => HideId(dgvCustomers);
             this.dgvStatuses.DataBindingComplete += (s, e) => HideId(dgvStatuses);
@@ -33,6 +42,23 @@ namespace BoardGame_Store
             {
                 tabCatalogs.SelectedIndex = startTab;
             }
+        }
+
+        private void Grid_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Delete)
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+            }
+        }
+
+        private void SearchTextBox_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            if (char.IsControl(e.KeyChar)) return;
+            bool isLetter = char.IsLetter(e.KeyChar);
+            bool isAllowed = isLetter || e.KeyChar == ' ' || e.KeyChar == '-';
+            if (!isAllowed) e.Handled = true;
         }
 
         public void RefreshData()

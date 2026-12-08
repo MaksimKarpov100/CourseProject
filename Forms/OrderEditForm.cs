@@ -24,12 +24,19 @@ namespace BoardGame_Store
                 return;
             }
 
+            // Ставим РАЗУМНЫЕ пределы даткам ДО загрузки данных,
+            // чтобы `dtpOrderDate.Value = ...` не бросил ArgumentOutOfRangeException
+            dtpOrderDate.MinDate = new DateTime(2000, 1, 1);
+            dtpOrderDate.MaxDate = DateTime.Today.AddYears(2);
+
+            dtpCompletionDate.MinDate = new DateTime(2000, 1, 1);
+            dtpCompletionDate.MaxDate = DateTime.Today.AddYears(2);
+
             LoadStatuses();
             LoadOrderInfo();
             LoadOrderItems();
         }
 
-        // Загружаем выпадающий список статусов
         private void LoadStatuses()
         {
             try
@@ -47,7 +54,6 @@ namespace BoardGame_Store
             }
         }
 
-        // Загружаем основную информацию о заказе
         private void LoadOrderInfo()
         {
             try
@@ -70,11 +76,18 @@ namespace BoardGame_Store
                     txtAddress.Text = dt.Rows[0]["shipping_address"].ToString();
                     cmbStatus.SelectedValue = dt.Rows[0]["status_id"];
 
-                    dtpOrderDate.Value = Convert.ToDateTime(dt.Rows[0]["order_date"]);
+                    // Клампим даты в допустимый диапазон, чтобы не вылететь
+                    DateTime od = Convert.ToDateTime(dt.Rows[0]["order_date"]);
+                    if (od < dtpOrderDate.MinDate) od = dtpOrderDate.MinDate;
+                    if (od > dtpOrderDate.MaxDate) od = dtpOrderDate.MaxDate;
+                    dtpOrderDate.Value = od;
 
                     if (dt.Rows[0]["completion_date"] != DBNull.Value)
                     {
-                        dtpCompletionDate.Value = Convert.ToDateTime(dt.Rows[0]["completion_date"]);
+                        DateTime cd = Convert.ToDateTime(dt.Rows[0]["completion_date"]);
+                        if (cd < dtpCompletionDate.MinDate) cd = dtpCompletionDate.MinDate;
+                        if (cd > dtpCompletionDate.MaxDate) cd = dtpCompletionDate.MaxDate;
+                        dtpCompletionDate.Value = cd;
                     }
                     else
                     {
@@ -101,7 +114,6 @@ namespace BoardGame_Store
             }
         }
 
-        // Загружаем состав заказа в таблицу
         private void LoadOrderItems()
         {
             try
@@ -124,12 +136,23 @@ namespace BoardGame_Store
             }
         }
 
-        // Сохранение изменений в заказе
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (dtpCompletionDate.Value.Date < dtpOrderDate.Value.Date)
             {
                 MessageHelper.ShowWarning("Дата завершения не может быть меньше даты оформления!");
+                return;
+            }
+
+            if (dtpOrderDate.Value.Date > DateTime.Today.AddYears(1))
+            {
+                MessageHelper.ShowWarning("Дата оформления не может быть более чем на год вперёд!");
+                return;
+            }
+
+            if (dtpCompletionDate.Value.Date > DateTime.Today.AddYears(1))
+            {
+                MessageHelper.ShowWarning("Дата завершения не может быть более чем на год вперёд!");
                 return;
             }
 
@@ -147,7 +170,7 @@ namespace BoardGame_Store
 
                 DatabaseHelper.ExecuteNonQuery(sql, parameters);
 
-                MessageHelper.ShowInfo("Заказ успешно обновлен!");
+                MessageHelper.ShowInfo("Заказ успешно обновлён!");
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }

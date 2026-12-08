@@ -149,18 +149,38 @@
 
             // dgvCategories
             this.dgvCategories.AllowUserToAddRows = false;
+            this.dgvCategories.AllowUserToDeleteRows = false;
+            this.dgvCategories.AllowUserToOrderColumns = false;
             this.dgvCategories.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvCategories.BackgroundColor = System.Drawing.Color.White;
             this.dgvCategories.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvCategories.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvCategories.Location = new System.Drawing.Point(3, 53);
             this.dgvCategories.Name = "dgvCategories";
-            this.dgvCategories.ReadOnly = true;
+            this.dgvCategories.ReadOnly = true;               // только просмотр
+            this.dgvCategories.EditMode = System.Windows.Forms.DataGridViewEditMode.EditProgrammatically; // запрет редактирования кликом
             this.dgvCategories.RowHeadersVisible = false;
             this.dgvCategories.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvCategories.MultiSelect = false;
             this.dgvCategories.Size = new System.Drawing.Size(880, 507);
             this.dgvCategories.TabIndex = 1;
             this.dgvCategories.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvCategories_CellDoubleClick);
+
+            // dgvCustomers — аналогично
+            this.dgvCustomers.AllowUserToAddRows = false;
+            this.dgvCustomers.AllowUserToDeleteRows = false;
+            this.dgvCustomers.AllowUserToOrderColumns = false;
+            this.dgvCustomers.ReadOnly = true;
+            this.dgvCustomers.EditMode = System.Windows.Forms.DataGridViewEditMode.EditProgrammatically;
+            this.dgvCustomers.MultiSelect = false;
+
+            // dgvStatuses — аналогично
+            this.dgvStatuses.AllowUserToAddRows = false;
+            this.dgvStatuses.AllowUserToDeleteRows = false;
+            this.dgvStatuses.AllowUserToOrderColumns = false;
+            this.dgvStatuses.ReadOnly = true;
+            this.dgvStatuses.EditMode = System.Windows.Forms.DataGridViewEditMode.EditProgrammatically;
+            this.dgvStatuses.MultiSelect = false;
 
             // flowCatBottom (Кнопки)
             this.flowCatBottom.Controls.Add(this.btnCatAdd);

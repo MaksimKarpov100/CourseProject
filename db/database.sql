@@ -1,5 +1,5 @@
-CREATE DATABASE IF NOT EXISTS board_games_store CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE board_games_store;
+CREATE DATABASE IF NOT EXISTS db07 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE db07;
 
 CREATE TABLE IF NOT EXISTS statuses (
     status_id INT AUTO_INCREMENT PRIMARY KEY,

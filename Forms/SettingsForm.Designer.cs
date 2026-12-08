@@ -29,18 +29,12 @@
             this.lblPort = new System.Windows.Forms.Label();
             this.txtServer = new System.Windows.Forms.TextBox();
             this.lblServer = new System.Windows.Forms.Label();
-            this.panelImport = new System.Windows.Forms.Panel();
-            this.btnBrowseSql = new System.Windows.Forms.Button();
-            this.txtImportPath = new System.Windows.Forms.TextBox();
-            this.lblImportPath = new System.Windows.Forms.Label();
-            this.lblImportTitle = new System.Windows.Forms.Label();
             this.btnTest = new System.Windows.Forms.Button();
             this.btnImportSql = new System.Windows.Forms.Button();
             this.btnSave = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
             this.panelConnection.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudPort)).BeginInit();
-            this.panelImport.SuspendLayout();
             this.SuspendLayout();
             // 
             // lblTitle
@@ -70,7 +64,7 @@
             this.panelConnection.Controls.Add(this.lblPort);
             this.panelConnection.Controls.Add(this.txtServer);
             this.panelConnection.Controls.Add(this.lblServer);
-            this.panelConnection.Location = new System.Drawing.Point(12, 52);
+            this.panelConnection.Location = new System.Drawing.Point(12, 72);
             this.panelConnection.Name = "panelConnection";
             this.panelConnection.Size = new System.Drawing.Size(526, 248);
             this.panelConnection.TabIndex = 1;
@@ -162,6 +156,11 @@
             0,
             0,
             0});
+            this.nudPort.Minimum = new decimal(new int[] {
+            1,
+            0,
+            0,
+            0});
             this.nudPort.Name = "nudPort";
             this.nudPort.Size = new System.Drawing.Size(310, 25);
             this.nudPort.TabIndex = 3;
@@ -202,69 +201,6 @@
             this.lblServer.TabIndex = 0;
             this.lblServer.Text = "Сервер:";
             // 
-            // panelImport
-            // 
-            this.panelImport.BackColor = System.Drawing.Color.White;
-            this.panelImport.Controls.Add(this.btnBrowseSql);
-            this.panelImport.Controls.Add(this.txtImportPath);
-            this.panelImport.Controls.Add(this.lblImportPath);
-            this.panelImport.Controls.Add(this.lblImportTitle);
-            this.panelImport.Location = new System.Drawing.Point(12, 306);
-            this.panelImport.Name = "panelImport";
-            this.panelImport.Size = new System.Drawing.Size(526, 96);
-            this.panelImport.TabIndex = 2;
-            this.panelImport.Paint += new System.Windows.Forms.PaintEventHandler(this.Panel_Paint);
-            // 
-            // btnBrowseSql
-            // 
-            this.btnBrowseSql.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
-            this.btnBrowseSql.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnBrowseSql.FlatAppearance.BorderSize = 0;
-            this.btnBrowseSql.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(85)))), ((int)(((byte)(85)))), ((int)(((byte)(85)))));
-            this.btnBrowseSql.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnBrowseSql.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
-            this.btnBrowseSql.ForeColor = System.Drawing.Color.White;
-            this.btnBrowseSql.Location = new System.Drawing.Point(380, 46);
-            this.btnBrowseSql.Name = "btnBrowseSql";
-            this.btnBrowseSql.Size = new System.Drawing.Size(70, 26);
-            this.btnBrowseSql.TabIndex = 3;
-            this.btnBrowseSql.Text = "Обзор...";
-            this.btnBrowseSql.UseVisualStyleBackColor = false;
-            this.btnBrowseSql.Click += new System.EventHandler(this.btnBrowseSql_Click);
-            // 
-            // txtImportPath
-            // 
-            this.txtImportPath.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(245)))), ((int)(((byte)(245)))));
-            this.txtImportPath.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtImportPath.Font = new System.Drawing.Font("Tahoma", 10F);
-            this.txtImportPath.Location = new System.Drawing.Point(140, 47);
-            this.txtImportPath.Name = "txtImportPath";
-            this.txtImportPath.ReadOnly = true;
-            this.txtImportPath.Size = new System.Drawing.Size(230, 24);
-            this.txtImportPath.TabIndex = 2;
-            // 
-            // lblImportPath
-            // 
-            this.lblImportPath.AutoSize = true;
-            this.lblImportPath.Font = new System.Drawing.Font("Tahoma", 10F);
-            this.lblImportPath.ForeColor = System.Drawing.Color.DimGray;
-            this.lblImportPath.Location = new System.Drawing.Point(20, 50);
-            this.lblImportPath.Name = "lblImportPath";
-            this.lblImportPath.Size = new System.Drawing.Size(119, 17);
-            this.lblImportPath.TabIndex = 1;
-            this.lblImportPath.Text = "Файл SQL-дампа:";
-            // 
-            // lblImportTitle
-            // 
-            this.lblImportTitle.AutoSize = true;
-            this.lblImportTitle.Font = new System.Drawing.Font("Trebuchet MS", 11F, System.Drawing.FontStyle.Bold);
-            this.lblImportTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(45)))), ((int)(((byte)(48)))));
-            this.lblImportTitle.Location = new System.Drawing.Point(20, 10);
-            this.lblImportTitle.Name = "lblImportTitle";
-            this.lblImportTitle.Size = new System.Drawing.Size(228, 20);
-            this.lblImportTitle.TabIndex = 0;
-            this.lblImportTitle.Text = "Восстановление базы данных";
-            // 
             // btnTest
             // 
             this.btnTest.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
@@ -274,10 +210,10 @@
             this.btnTest.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnTest.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
             this.btnTest.ForeColor = System.Drawing.Color.White;
-            this.btnTest.Location = new System.Drawing.Point(12, 408);
+            this.btnTest.Location = new System.Drawing.Point(12, 340);
             this.btnTest.Name = "btnTest";
             this.btnTest.Size = new System.Drawing.Size(268, 47);
-            this.btnTest.TabIndex = 0;
+            this.btnTest.TabIndex = 2;
             this.btnTest.Text = "Проверить соединение";
             this.btnTest.UseVisualStyleBackColor = false;
             this.btnTest.Click += new System.EventHandler(this.btnTest_Click);
@@ -291,10 +227,10 @@
             this.btnImportSql.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnImportSql.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
             this.btnImportSql.ForeColor = System.Drawing.Color.White;
-            this.btnImportSql.Location = new System.Drawing.Point(12, 461);
+            this.btnImportSql.Location = new System.Drawing.Point(12, 393);
             this.btnImportSql.Name = "btnImportSql";
             this.btnImportSql.Size = new System.Drawing.Size(268, 47);
-            this.btnImportSql.TabIndex = 1;
+            this.btnImportSql.TabIndex = 3;
             this.btnImportSql.Text = "Импортировать БД";
             this.btnImportSql.UseVisualStyleBackColor = false;
             this.btnImportSql.Click += new System.EventHandler(this.btnImportSql_Click);
@@ -309,10 +245,10 @@
             this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSave.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
             this.btnSave.ForeColor = System.Drawing.Color.White;
-            this.btnSave.Location = new System.Drawing.Point(286, 408);
+            this.btnSave.Location = new System.Drawing.Point(286, 340);
             this.btnSave.Name = "btnSave";
             this.btnSave.Size = new System.Drawing.Size(252, 47);
-            this.btnSave.TabIndex = 2;
+            this.btnSave.TabIndex = 4;
             this.btnSave.Text = "Сохранить";
             this.btnSave.UseVisualStyleBackColor = false;
             this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
@@ -327,10 +263,10 @@
             this.btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnCancel.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
             this.btnCancel.ForeColor = System.Drawing.Color.White;
-            this.btnCancel.Location = new System.Drawing.Point(286, 461);
+            this.btnCancel.Location = new System.Drawing.Point(286, 393);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(252, 47);
-            this.btnCancel.TabIndex = 3;
+            this.btnCancel.TabIndex = 5;
             this.btnCancel.Text = "Закрыть";
             this.btnCancel.UseVisualStyleBackColor = false;
             this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
@@ -340,11 +276,10 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;
-            this.ClientSize = new System.Drawing.Size(550, 515);
+            this.ClientSize = new System.Drawing.Size(550, 452);
             this.ControlBox = false;
             this.Controls.Add(this.btnCancel);
             this.Controls.Add(this.btnSave);
-            this.Controls.Add(this.panelImport);
             this.Controls.Add(this.btnImportSql);
             this.Controls.Add(this.panelConnection);
             this.Controls.Add(this.btnTest);
@@ -360,10 +295,7 @@
             this.panelConnection.ResumeLayout(false);
             this.panelConnection.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudPort)).EndInit();
-            this.panelImport.ResumeLayout(false);
-            this.panelImport.PerformLayout();
             this.ResumeLayout(false);
-
         }
 
         private System.Windows.Forms.Label lblTitle;
@@ -379,11 +311,6 @@
         private System.Windows.Forms.Label lblPassword;
         private System.Windows.Forms.TextBox txtPassword;
         private System.Windows.Forms.Button btnShowPassword;
-        private System.Windows.Forms.Panel panelImport;
-        private System.Windows.Forms.Label lblImportTitle;
-        private System.Windows.Forms.Label lblImportPath;
-        private System.Windows.Forms.TextBox txtImportPath;
-        private System.Windows.Forms.Button btnBrowseSql;
         private System.Windows.Forms.Button btnTest;
         private System.Windows.Forms.Button btnImportSql;
         private System.Windows.Forms.Button btnSave;

@@ -174,6 +174,11 @@
             // 
             this.nudQuantity.Font = new System.Drawing.Font("Tahoma", 10F);
             this.nudQuantity.Location = new System.Drawing.Point(460, 15);
+            this.nudQuantity.Maximum = new decimal(new int[] {
+            999,
+            0,
+            0,
+            0});
             this.nudQuantity.Minimum = new decimal(new int[] {
             1,
             0,
@@ -234,6 +239,7 @@
             this.dgvOrderItems.ReadOnly = true;
             this.dgvOrderItems.RowHeadersVisible = false;
             this.dgvOrderItems.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvOrderItems.MultiSelect = false;
             this.dgvOrderItems.Size = new System.Drawing.Size(900, 290);
             this.dgvOrderItems.TabIndex = 3;
             // 
@@ -354,6 +360,11 @@
             // 
             this.nudDiscount.Font = new System.Drawing.Font("Tahoma", 10F);
             this.nudDiscount.Location = new System.Drawing.Point(110, 20);
+            this.nudDiscount.Maximum = new decimal(new int[] {
+            100,
+            0,
+            0,
+            0});
             this.nudDiscount.Name = "nudDiscount";
             this.nudDiscount.Size = new System.Drawing.Size(60, 24);
             this.nudDiscount.TabIndex = 1;
@@ -442,7 +453,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.nudDiscount)).EndInit();
             this.panelBottom.ResumeLayout(false);
             this.ResumeLayout(false);
-
         }
 
         private System.Windows.Forms.Label lblTitle;
