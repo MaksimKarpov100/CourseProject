@@ -484,7 +484,6 @@
             this.panelLog.ResumeLayout(false);
             this.panelLog.PerformLayout();
             this.ResumeLayout(false);
-
         }
 
         private System.Windows.Forms.TableLayoutPanel mainTable;
