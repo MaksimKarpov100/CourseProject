@@ -67,10 +67,10 @@
             this.mainTable.Padding = new System.Windows.Forms.Padding(15);
             this.mainTable.RowCount = 4;
             this.mainTable.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 60F));
-            this.mainTable.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 350F));
-            this.mainTable.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 120F));
+            this.mainTable.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 340F));
+            this.mainTable.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 110F));
             this.mainTable.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.mainTable.Size = new System.Drawing.Size(1024, 785);
+            this.mainTable.Size = new System.Drawing.Size(1004, 729);
             this.mainTable.TabIndex = 0;
             // 
             // lblTitle
@@ -81,7 +81,7 @@
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(45)))), ((int)(((byte)(48)))));
             this.lblTitle.Location = new System.Drawing.Point(18, 15);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(988, 60);
+            this.lblTitle.Size = new System.Drawing.Size(968, 60);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "Специальные возможности";
             this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -102,7 +102,7 @@
             this.panelImport.Location = new System.Drawing.Point(20, 80);
             this.panelImport.Margin = new System.Windows.Forms.Padding(5, 5, 10, 5);
             this.panelImport.Name = "panelImport";
-            this.panelImport.Size = new System.Drawing.Size(482, 340);
+            this.panelImport.Size = new System.Drawing.Size(472, 330);
             this.panelImport.TabIndex = 1;
             this.panelImport.Paint += new System.Windows.Forms.PaintEventHandler(this.Panel_Paint);
             // 
@@ -134,7 +134,7 @@
             "order_items"});
             this.clbTables.Location = new System.Drawing.Point(20, 50);
             this.clbTables.Name = "clbTables";
-            this.clbTables.Size = new System.Drawing.Size(280, 156);
+            this.clbTables.Size = new System.Drawing.Size(280, 137);
             this.clbTables.TabIndex = 1;
             // 
             // btnSelectAll
@@ -147,7 +147,7 @@
             this.btnSelectAll.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSelectAll.Font = new System.Drawing.Font("Trebuchet MS", 9F, System.Drawing.FontStyle.Bold);
             this.btnSelectAll.ForeColor = System.Drawing.Color.White;
-            this.btnSelectAll.Location = new System.Drawing.Point(315, 50);
+            this.btnSelectAll.Location = new System.Drawing.Point(305, 50);
             this.btnSelectAll.Name = "btnSelectAll";
             this.btnSelectAll.Size = new System.Drawing.Size(140, 32);
             this.btnSelectAll.TabIndex = 2;
@@ -165,7 +165,7 @@
             this.btnDeselectAll.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnDeselectAll.Font = new System.Drawing.Font("Trebuchet MS", 9F, System.Drawing.FontStyle.Bold);
             this.btnDeselectAll.ForeColor = System.Drawing.Color.White;
-            this.btnDeselectAll.Location = new System.Drawing.Point(315, 90);
+            this.btnDeselectAll.Location = new System.Drawing.Point(305, 90);
             this.btnDeselectAll.Name = "btnDeselectAll";
             this.btnDeselectAll.Size = new System.Drawing.Size(140, 32);
             this.btnDeselectAll.TabIndex = 3;
@@ -191,7 +191,7 @@
             this.txtFolder.Font = new System.Drawing.Font("Tahoma", 10F);
             this.txtFolder.Location = new System.Drawing.Point(75, 237);
             this.txtFolder.Name = "txtFolder";
-            this.txtFolder.Size = new System.Drawing.Size(280, 24);
+            this.txtFolder.Size = new System.Drawing.Size(270, 24);
             this.txtFolder.TabIndex = 4;
             // 
             // btnBrowse
@@ -204,7 +204,7 @@
             this.btnBrowse.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnBrowse.Font = new System.Drawing.Font("Trebuchet MS", 9F, System.Drawing.FontStyle.Bold);
             this.btnBrowse.ForeColor = System.Drawing.Color.White;
-            this.btnBrowse.Location = new System.Drawing.Point(365, 235);
+            this.btnBrowse.Location = new System.Drawing.Point(355, 235);
             this.btnBrowse.Name = "btnBrowse";
             this.btnBrowse.Size = new System.Drawing.Size(90, 28);
             this.btnBrowse.TabIndex = 5;
@@ -222,7 +222,7 @@
             this.btnExportSelected.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnExportSelected.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
             this.btnExportSelected.ForeColor = System.Drawing.Color.White;
-            this.btnExportSelected.Location = new System.Drawing.Point(20, 280);
+            this.btnExportSelected.Location = new System.Drawing.Point(20, 270);
             this.btnExportSelected.Name = "btnExportSelected";
             this.btnExportSelected.Size = new System.Drawing.Size(210, 45);
             this.btnExportSelected.TabIndex = 6;
@@ -240,7 +240,7 @@
             this.btnImportCSV.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnImportCSV.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
             this.btnImportCSV.ForeColor = System.Drawing.Color.White;
-            this.btnImportCSV.Location = new System.Drawing.Point(240, 280);
+            this.btnImportCSV.Location = new System.Drawing.Point(240, 270);
             this.btnImportCSV.Name = "btnImportCSV";
             this.btnImportCSV.Size = new System.Drawing.Size(210, 45);
             this.btnImportCSV.TabIndex = 7;
@@ -256,10 +256,10 @@
             this.panelBackup.Controls.Add(this.btnBackupManual);
             this.panelBackup.Controls.Add(this.btnRestore);
             this.panelBackup.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelBackup.Location = new System.Drawing.Point(522, 80);
+            this.panelBackup.Location = new System.Drawing.Point(512, 80);
             this.panelBackup.Margin = new System.Windows.Forms.Padding(10, 5, 5, 5);
             this.panelBackup.Name = "panelBackup";
-            this.panelBackup.Size = new System.Drawing.Size(482, 340);
+            this.panelBackup.Size = new System.Drawing.Size(472, 330);
             this.panelBackup.TabIndex = 2;
             this.panelBackup.Paint += new System.Windows.Forms.PaintEventHandler(this.Panel_Paint);
             // 
@@ -291,7 +291,7 @@
             this.dgvBackups.ReadOnly = true;
             this.dgvBackups.RowHeadersVisible = false;
             this.dgvBackups.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvBackups.Size = new System.Drawing.Size(440, 215);
+            this.dgvBackups.Size = new System.Drawing.Size(430, 205);
             this.dgvBackups.TabIndex = 0;
             // 
             // btnBackupManual
@@ -304,7 +304,7 @@
             this.btnBackupManual.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnBackupManual.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
             this.btnBackupManual.ForeColor = System.Drawing.Color.White;
-            this.btnBackupManual.Location = new System.Drawing.Point(20, 280);
+            this.btnBackupManual.Location = new System.Drawing.Point(20, 270);
             this.btnBackupManual.Name = "btnBackupManual";
             this.btnBackupManual.Size = new System.Drawing.Size(210, 45);
             this.btnBackupManual.TabIndex = 1;
@@ -322,7 +322,7 @@
             this.btnRestore.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRestore.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
             this.btnRestore.ForeColor = System.Drawing.Color.White;
-            this.btnRestore.Location = new System.Drawing.Point(240, 280);
+            this.btnRestore.Location = new System.Drawing.Point(240, 270);
             this.btnRestore.Name = "btnRestore";
             this.btnRestore.Size = new System.Drawing.Size(220, 45);
             this.btnRestore.TabIndex = 2;
@@ -341,10 +341,10 @@
             this.panelReports.Controls.Add(this.dtpTo);
             this.panelReports.Controls.Add(this.btnExcel);
             this.panelReports.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelReports.Location = new System.Drawing.Point(20, 440);
+            this.panelReports.Location = new System.Drawing.Point(20, 430);
             this.panelReports.Margin = new System.Windows.Forms.Padding(5, 15, 5, 5);
             this.panelReports.Name = "panelReports";
-            this.panelReports.Size = new System.Drawing.Size(984, 100);
+            this.panelReports.Size = new System.Drawing.Size(964, 90);
             this.panelReports.TabIndex = 3;
             this.panelReports.Paint += new System.Windows.Forms.PaintEventHandler(this.Panel_Paint);
             // 
@@ -409,7 +409,7 @@
             this.btnExcel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnExcel.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
             this.btnExcel.ForeColor = System.Drawing.Color.White;
-            this.btnExcel.Location = new System.Drawing.Point(644, 35);
+            this.btnExcel.Location = new System.Drawing.Point(624, 35);
             this.btnExcel.Name = "btnExcel";
             this.btnExcel.Size = new System.Drawing.Size(300, 45);
             this.btnExcel.TabIndex = 4;
@@ -424,10 +424,10 @@
             this.panelLog.Controls.Add(this.lblLogTitle);
             this.panelLog.Controls.Add(this.txtLog);
             this.panelLog.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelLog.Location = new System.Drawing.Point(20, 560);
+            this.panelLog.Location = new System.Drawing.Point(20, 540);
             this.panelLog.Margin = new System.Windows.Forms.Padding(5, 15, 5, 5);
             this.panelLog.Name = "panelLog";
-            this.panelLog.Size = new System.Drawing.Size(984, 205);
+            this.panelLog.Size = new System.Drawing.Size(964, 169);
             this.panelLog.TabIndex = 4;
             this.panelLog.Paint += new System.Windows.Forms.PaintEventHandler(this.Panel_Paint);
             // 
@@ -455,7 +455,7 @@
             this.txtLog.Name = "txtLog";
             this.txtLog.ReadOnly = true;
             this.txtLog.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.txtLog.Size = new System.Drawing.Size(944, 150);
+            this.txtLog.Size = new System.Drawing.Size(924, 114);
             this.txtLog.TabIndex = 0;
             // 
             // SpecialForm
@@ -463,12 +463,12 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(245)))), ((int)(((byte)(245)))));
-            this.ClientSize = new System.Drawing.Size(1024, 785);
+            this.ClientSize = new System.Drawing.Size(1004, 729);
             this.ControlBox = false;
             this.Controls.Add(this.mainTable);
             this.Font = new System.Drawing.Font("Tahoma", 10F);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
-            this.MinimumSize = new System.Drawing.Size(1024, 720);
+            this.MinimumSize = new System.Drawing.Size(1020, 700);
             this.Name = "SpecialForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Специальные возможности";

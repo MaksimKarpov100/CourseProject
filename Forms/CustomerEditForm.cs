@@ -46,33 +46,50 @@ namespace BoardGame_Store
             catch (Exception ex) { MessageHelper.ShowError("Ошибка загрузки данных: " + ex.Message); }
         }
 
-        // Сохранение клиента
+        // Сохранение клиента с доработками
         private void btnSave_Click(object sender, EventArgs e)
         {
             string name = txtName.Text.Trim();
             string phone = txtPhone.Text.Trim();
 
+            // 1. Проверка на пустоту
             if (string.IsNullOrWhiteSpace(name) == true)
             {
                 MessageHelper.ShowWarning("Введите ФИО!");
                 return;
             }
 
+            // 2. Проверка на русские буквы
             if (ValidationHelper.IsRussianText(name) == false)
             {
                 MessageHelper.ShowWarning("ФИО должно содержать только русские буквы, пробелы и дефис!");
                 return;
             }
 
-            // Проверка длины телефона (маска)
-            if (phone.Length < 18)
+            // 3. Проверка заполнения маски телефона (надежнее, чем проверка длины)
+            if (txtPhone.MaskCompleted == false)
             {
-                MessageHelper.ShowWarning("Введите полный номер телефона!");
+                MessageHelper.ShowWarning("Введите полный номер телефона по маске!");
                 return;
             }
 
             try
             {
+                // 4. Проверка на дубликат телефона в базе
+                Dictionary<string, object> checkParams = new Dictionary<string, object>();
+                checkParams.Add("@phone", phone);
+                checkParams.Add("@id", customerId);
+
+                string checkSql = "SELECT COUNT(*) FROM customers WHERE phone=@phone AND customer_id != @id";
+                int count = Convert.ToInt32(DatabaseHelper.ExecuteScalar(checkSql, checkParams));
+
+                if (count > 0)
+                {
+                    MessageHelper.ShowWarning("Клиент с таким номером телефона уже существует!");
+                    return;
+                }
+
+                // 5. Сохранение (INSERT или UPDATE)
                 Dictionary<string, object> parameters = new Dictionary<string, object>();
                 parameters.Add("@n", name);
                 parameters.Add("@p", phone);
@@ -94,7 +111,10 @@ namespace BoardGame_Store
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }
-            catch (Exception ex) { MessageHelper.ShowError("Ошибка базы данных: " + ex.Message); }
+            catch (Exception ex)
+            {
+                MessageHelper.ShowError("Ошибка базы данных: " + ex.Message);
+            }
         }
 
         private void btnCancel_Click(object sender, EventArgs e) { this.Close(); }

@@ -55,6 +55,9 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\..\..\..\Program Files (x86)\MySQL\MySQL Connector NET 26.7\MySql.Data.dll</HintPath>
     </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
     <Reference Include="PresentationCore">
       <Private>True</Private>
     </Reference>
@@ -345,7 +348,7 @@
     <Content Include="db\board_game_store_orders.sql" />
     <Content Include="db\board_game_store_order_items.sql" />
     <Content Include="db\board_game_store_statuses.sql" />
-    <Content Include="db\board_game_store_structure.sql" />
+    <Content Include="db\database.sql" />
     <Content Include="db\board_game_store_users.sql" />
     <Content Include="db\import_all.sql" />
     <Content Include="images %281%29.ico" />

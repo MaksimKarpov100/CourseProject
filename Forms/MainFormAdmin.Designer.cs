@@ -40,13 +40,13 @@
             this.panelTop.Dock = System.Windows.Forms.DockStyle.Top;
             this.panelTop.Location = new System.Drawing.Point(0, 0);
             this.panelTop.Name = "panelTop";
-            this.panelTop.Size = new System.Drawing.Size(984, 60);
+            this.panelTop.Size = new System.Drawing.Size(1024, 60);
             this.panelTop.TabIndex = 0;
             // 
             // lblTitle
             // 
             this.lblTitle.AutoSize = true;
-            this.lblTitle.Font = new System.Drawing.Font("Trebuchet MS", 16F, System.Drawing.FontStyle.Bold);
+            this.lblTitle.Font = new System.Drawing.Font("Trebuchet MS", 16F, System.Drawing.FontStyle.Bold); // ВОЗВРАЩЕН BOLD
             this.lblTitle.ForeColor = System.Drawing.Color.White;
             this.lblTitle.Location = new System.Drawing.Point(20, 15);
             this.lblTitle.Name = "lblTitle";
@@ -56,10 +56,11 @@
             // 
             // lblUserInfo
             // 
+            this.lblUserInfo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblUserInfo.AutoSize = true;
-            this.lblUserInfo.Font = new System.Drawing.Font("Trebuchet MS", 11F);
+            this.lblUserInfo.Font = new System.Drawing.Font("Trebuchet MS", 11F, System.Drawing.FontStyle.Bold); // ВОЗВРАЩЕН BOLD
             this.lblUserInfo.ForeColor = System.Drawing.Color.White;
-            this.lblUserInfo.Location = new System.Drawing.Point(600, 22);
+            this.lblUserInfo.Location = new System.Drawing.Point(750, 22);
             this.lblUserInfo.Name = "lblUserInfo";
             this.lblUserInfo.Size = new System.Drawing.Size(105, 20);
             this.lblUserInfo.TabIndex = 1;
@@ -73,9 +74,9 @@
             this.btnExit.FlatAppearance.BorderSize = 0;
             this.btnExit.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(85)))), ((int)(((byte)(85)))), ((int)(((byte)(85)))));
             this.btnExit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnExit.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
+            this.btnExit.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold); // ВОЗВРАЩЕН BOLD
             this.btnExit.ForeColor = System.Drawing.Color.White;
-            this.btnExit.Location = new System.Drawing.Point(928, 12);
+            this.btnExit.Location = new System.Drawing.Point(964, 12);
             this.btnExit.Name = "btnExit";
             this.btnExit.Size = new System.Drawing.Size(44, 36);
             this.btnExit.TabIndex = 2;
@@ -92,11 +93,11 @@
             this.tabMain.Controls.Add(this.tabDiscounts);
             this.tabMain.Controls.Add(this.tabSpecial);
             this.tabMain.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tabMain.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold);
+            this.tabMain.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Bold); // ВОЗВРАЩЕН BOLD
             this.tabMain.Location = new System.Drawing.Point(0, 60);
             this.tabMain.Name = "tabMain";
             this.tabMain.SelectedIndex = 0;
-            this.tabMain.Size = new System.Drawing.Size(984, 601);
+            this.tabMain.Size = new System.Drawing.Size(1024, 708);
             this.tabMain.TabIndex = 1;
             this.tabMain.SelectedIndexChanged += new System.EventHandler(this.tabMain_SelectedIndexChanged);
             // 
@@ -105,7 +106,7 @@
             this.tabOrders.Location = new System.Drawing.Point(4, 27);
             this.tabOrders.Name = "tabOrders";
             this.tabOrders.Padding = new System.Windows.Forms.Padding(3);
-            this.tabOrders.Size = new System.Drawing.Size(976, 570);
+            this.tabOrders.Size = new System.Drawing.Size(1016, 677);
             this.tabOrders.TabIndex = 0;
             this.tabOrders.Text = "📦 Заказы";
             // 
@@ -113,7 +114,7 @@
             // 
             this.tabGames.Location = new System.Drawing.Point(4, 27);
             this.tabGames.Name = "tabGames";
-            this.tabGames.Size = new System.Drawing.Size(1116, 729);
+            this.tabGames.Size = new System.Drawing.Size(1016, 677);
             this.tabGames.TabIndex = 1;
             this.tabGames.Text = "🎮 Товары";
             // 
@@ -121,7 +122,7 @@
             // 
             this.tabUsers.Location = new System.Drawing.Point(4, 27);
             this.tabUsers.Name = "tabUsers";
-            this.tabUsers.Size = new System.Drawing.Size(1116, 729);
+            this.tabUsers.Size = new System.Drawing.Size(1016, 677);
             this.tabUsers.TabIndex = 2;
             this.tabUsers.Text = "👥 Пользователи";
             // 
@@ -129,7 +130,7 @@
             // 
             this.tabCatalogs.Location = new System.Drawing.Point(4, 27);
             this.tabCatalogs.Name = "tabCatalogs";
-            this.tabCatalogs.Size = new System.Drawing.Size(1116, 729);
+            this.tabCatalogs.Size = new System.Drawing.Size(1016, 677);
             this.tabCatalogs.TabIndex = 3;
             this.tabCatalogs.Text = "🏷️ Справочники";
             // 
@@ -137,7 +138,7 @@
             // 
             this.tabDiscounts.Location = new System.Drawing.Point(4, 27);
             this.tabDiscounts.Name = "tabDiscounts";
-            this.tabDiscounts.Size = new System.Drawing.Size(1116, 729);
+            this.tabDiscounts.Size = new System.Drawing.Size(1016, 677);
             this.tabDiscounts.TabIndex = 4;
             this.tabDiscounts.Text = "💰 Скидки";
             // 
@@ -145,7 +146,7 @@
             // 
             this.tabSpecial.Location = new System.Drawing.Point(4, 27);
             this.tabSpecial.Name = "tabSpecial";
-            this.tabSpecial.Size = new System.Drawing.Size(1116, 729);
+            this.tabSpecial.Size = new System.Drawing.Size(1016, 677);
             this.tabSpecial.TabIndex = 5;
             this.tabSpecial.Text = "⚙️ Специальные возможности";
             // 
@@ -153,13 +154,13 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 14F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(984, 661);
+            this.ClientSize = new System.Drawing.Size(1024, 768); // РАЗМЕР 1024х768
             this.ControlBox = false;
             this.Controls.Add(this.tabMain);
             this.Controls.Add(this.panelTop);
             this.Font = new System.Drawing.Font("Tahoma", 9F);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
-            this.MinimumSize = new System.Drawing.Size(1000, 700);
+            this.MinimumSize = new System.Drawing.Size(1024, 768); // ФИКСИРУЕМ РАЗМЕР
             this.Name = "MainFormAdmin";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Board Game Store — Администратор";
