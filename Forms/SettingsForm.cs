@@ -56,6 +56,7 @@ namespace BoardGame_Store
         {
             try
             {
+
                 string connectionString = "Server=" + txtServer.Text.Trim() + ";" +
                                           "Port=" + (int)nudPort.Value + ";" +
                                           "Uid=" + txtUser.Text.Trim() + ";" +
@@ -68,11 +69,11 @@ namespace BoardGame_Store
                     conn.Open();
                 }
 
-                MessageHelper.ShowInfo("Подключение к серверу MySQL успешно!");
+                MessageHelper.ShowInfo("Подключение к локальному серверу MySQL успешно!\nТеперь вы можете нажать «Импортировать БД».");
             }
             catch (Exception ex)
             {
-                MessageHelper.ShowError("Ошибка подключения:\n" + ex.Message);
+                MessageHelper.ShowError("Ошибка подключения к серверу:\n" + ex.Message);
             }
         }
 
@@ -107,30 +108,27 @@ namespace BoardGame_Store
             {
                 Cursor = Cursors.WaitCursor;
 
-                // 1. Подключаемся к серверу без указания базы данных
-                string serverConn = "Server=" + txtServer.Text.Trim() + ";Port=" + (int)nudPort.Value +
-                                    ";Uid=" + txtUser.Text.Trim() + ";Pwd=" + txtPassword.Text +
-                                    ";CharSet=utf8mb4;AllowPublicKeyRetrieval=True;";
+                // Подключаемся к серверу БЕЗ указания базы данных
+                string serverConnStr = "Server=" + txtServer.Text.Trim() + ";Port=" + (int)nudPort.Value +
+                                       ";Uid=" + txtUser.Text.Trim() + ";Pwd=" + txtPassword.Text +
+                                       ";CharSet=utf8mb4;AllowPublicKeyRetrieval=True;";
 
-                using (MySqlConnection conn = new MySqlConnection(serverConn))
+                using (MySqlConnection conn = new MySqlConnection(serverConnStr))
                 {
                     conn.Open();
 
-                    // 2. Создаем базу данных, если её нет (с именем, которое ввел пользователь!)
-                    string dbName = txtDatabase.Text.Trim();
-                    MySqlCommand cmdCreateDb = new MySqlCommand($"CREATE DATABASE IF NOT EXISTS `{dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;", conn);
-                    cmdCreateDb.ExecuteNonQuery();
-
-                    // 3. Переключаемся на эту базу
-                    conn.ChangeDatabase(dbName);
-
-                    // 4. Читаем и выполняем SQL-скрипт с таблицами
+                    // Читаем файл КАК ЕСТЬ. Ничего не вырезаем.
                     string sqlScript = File.ReadAllText(ofd.FileName, Encoding.UTF8);
+
+                    // Выполняем скрипт. База создастся сама, благодаря командам CREATE DATABASE и USE внутри файла.
                     MySqlScript script = new MySqlScript(conn, sqlScript);
                     script.Execute();
                 }
 
-                // 5. Сохраняем настройки в конфиг
+                // Принудительно ставим правильное имя базы в поле, чтобы программа потом подключалась куда надо
+                txtDatabase.Text = "board_games_store";
+
+                // Сохраняем настройки для дальнейшей работы приложения
                 DbConfig.Server = txtServer.Text.Trim();
                 DbConfig.Port = (int)nudPort.Value;
                 DbConfig.Database = txtDatabase.Text.Trim();
@@ -138,14 +136,9 @@ namespace BoardGame_Store
                 DbConfig.Password = txtPassword.Text;
                 DbConfig.Save();
 
-                // 6. Создаем пользователей по умолчанию (admin, manager, seller)
-                try
-                {
-                    DbInitializer.EnsureDefaultUsers();
-                }
-                catch { }
+                try { DbInitializer.EnsureDefaultUsers(); } catch { }
 
-                MessageHelper.ShowInfo("База данных и таблицы успешно созданы/восстановлены! Настройки сохранены.");
+                MessageHelper.ShowInfo("База данных успешно развернута согласно скрипту!");
             }
             catch (Exception ex)
             {

@@ -1,3 +1,6 @@
+CREATE DATABASE IF NOT EXISTS board_games_store CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE board_games_store;
+
 CREATE TABLE IF NOT EXISTS statuses (
     status_id INT AUTO_INCREMENT PRIMARY KEY,
     status_name VARCHAR(50) NOT NULL UNIQUE
