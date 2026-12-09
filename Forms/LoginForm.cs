@@ -19,30 +19,25 @@ namespace BoardGame_Store
             InitializeComponent();
             blockTimer.Interval = 1000;
             blockTimer.Tick += BlockTimer_Tick;
-
             LoadCaptcha();
             UpdateLoginButtonState();
             LoadUsers();
         }
 
+        // Загрузка пользователей в ComboBox (ФИО для отображения, логин для работы)
         private void LoadUsers()
         {
             try
             {
                 cmbLogin.Items.Clear();
-                // Дефолтный админ (не в БД)
                 cmbLogin.Items.Add(new ComboBoxItem("Системный администратор (admin)", "admin"));
 
-                // Загружаем из БД
                 string sql = "SELECT full_name, login FROM users";
                 DataTable dt = DatabaseHelper.ExecuteQuery(sql);
                 foreach (DataRow row in dt.Rows)
                 {
                     string dbLogin = row["login"].ToString();
-
-                    // Если в БД есть логин admin, пропускаем его, чтобы не было дубля
-                    if (dbLogin == "admin") continue;
-
+                    if (dbLogin == "admin") continue; // Пропускаем, если он есть в БД
                     cmbLogin.Items.Add(new ComboBoxItem(row["full_name"].ToString(), dbLogin));
                 }
 
@@ -122,6 +117,7 @@ namespace BoardGame_Store
             string password = txtPassword.Text;
             string captcha = txtCaptcha.Text.Trim();
 
+            // Проверка капчи (появится после ошибки)
             if (pbCaptcha.Visible == true)
             {
                 if (captchaGen.Validate(captcha) == false)
@@ -137,7 +133,7 @@ namespace BoardGame_Store
 
             bool isValid = false;
 
-            // 1. ПРОВЕРКА УЧЕТНОЙ ЗАПИСИ ПО УМОЛЧАНИЮ (не в БД)
+            // 1. ПРОВЕРКА АДМИНА (не в БД)
             if (login == "admin" && password == "admin")
             {
                 isValid = true;
@@ -147,19 +143,17 @@ namespace BoardGame_Store
             }
             else
             {
-                // 2. ПРОВЕРКА ЧЕРЕЗ БД (с использованием PasswordHelper)
+                // 2. ПРОВЕРКА ЧЕРЕЗ БД
                 try
                 {
                     using (MySqlConnection conn = new MySqlConnection(DbConfig.BuildConnectionString()))
                     {
                         conn.Open();
-                        // ХЕШИРУЕМ ВВЕДЕННЫЙ ПАРОЛЬ
-                        string hash = PasswordHelper.GetHash(password);
-
+                        string hash = PasswordHelper.GetHash(password); // Хешируем введенный пароль
                         string sql = "SELECT user_id, full_name, role FROM users WHERE login=@l AND password_hash=@p";
                         MySqlCommand cmd = new MySqlCommand(sql, conn);
                         cmd.Parameters.AddWithValue("@l", login);
-                        cmd.Parameters.AddWithValue("@p", hash); // Сравниваем хеши
+                        cmd.Parameters.AddWithValue("@p", hash);
 
                         using (MySqlDataReader r = cmd.ExecuteReader())
                         {
@@ -187,6 +181,7 @@ namespace BoardGame_Store
                 else if (CurrentUser.Role == "Товаровед") new MainFormManager().ShowDialog();
                 else if (CurrentUser.Role == "Продавец") new MainFormSeller().ShowDialog();
 
+                // Сброс полей при выходе
                 txtPassword.Clear();
                 txtCaptcha.Clear();
                 lblError.Visible = false;
@@ -202,6 +197,8 @@ namespace BoardGame_Store
             else
             {
                 failedAttempts++;
+
+                // ТЕКСТ ОШИБКИ СТРОГО ПО ЗАДАНИЮ
                 lblError.Text = "Вы ввели неверный логин или пароль. Пожалуйста, проверьте ещё раз введенные данные";
                 lblError.Visible = true;
 
@@ -253,6 +250,7 @@ namespace BoardGame_Store
         }
     }
 
+    // Вспомогательный класс для ComboBox
     public class ComboBoxItem
     {
         public string Text { get; set; }
