@@ -137,6 +137,7 @@ namespace BoardGame_Store
 
             bool isValid = false;
 
+            // 1. ПРОВЕРКА УЧЕТНОЙ ЗАПИСИ ПО УМОЛЧАНИЮ (не в БД)
             if (login == "admin" && password == "admin")
             {
                 isValid = true;
@@ -146,16 +147,19 @@ namespace BoardGame_Store
             }
             else
             {
+                // 2. ПРОВЕРКА ЧЕРЕЗ БД (с использованием PasswordHelper)
                 try
                 {
                     using (MySqlConnection conn = new MySqlConnection(DbConfig.BuildConnectionString()))
                     {
                         conn.Open();
+                        // ХЕШИРУЕМ ВВЕДЕННЫЙ ПАРОЛЬ
                         string hash = PasswordHelper.GetHash(password);
+
                         string sql = "SELECT user_id, full_name, role FROM users WHERE login=@l AND password_hash=@p";
                         MySqlCommand cmd = new MySqlCommand(sql, conn);
                         cmd.Parameters.AddWithValue("@l", login);
-                        cmd.Parameters.AddWithValue("@p", hash);
+                        cmd.Parameters.AddWithValue("@p", hash); // Сравниваем хеши
 
                         using (MySqlDataReader r = cmd.ExecuteReader())
                         {
