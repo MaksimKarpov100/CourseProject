@@ -13,7 +13,7 @@ namespace BoardGame_Store
             Application.SetCompatibleTextRenderingDefault(false);
             DbConfig.Load();
 
-            // Проверка подключения к СУБД при старте (Задание 01)
+            // ПРОВЕРКА ПОДКЛЮЧЕНИЯ К СУБД ПРИ СТАРТЕ (Задание 01)
             bool isConnected = false;
             try
             {
@@ -37,7 +37,7 @@ namespace BoardGame_Store
                     settings.ShowDialog();
                 }
 
-                // Повторная проверка после закрытия формы настроек
+                // Повторная проверка после настроек
                 try
                 {
                     using (MySqlConnection conn = new MySqlConnection(DbConfig.BuildConnectionString()))
