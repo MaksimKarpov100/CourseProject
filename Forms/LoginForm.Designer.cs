@@ -29,7 +29,7 @@
             this.btnShowPassword = new System.Windows.Forms.Button();
             this.txtPassword = new System.Windows.Forms.TextBox();
             this.lblPassword = new System.Windows.Forms.Label();
-            this.txtLogin = new System.Windows.Forms.TextBox();
+            this.cmbLogin = new System.Windows.Forms.ComboBox();
             this.lblLogin = new System.Windows.Forms.Label();
             this.lblSubtitle = new System.Windows.Forms.Label();
             this.lblTitle = new System.Windows.Forms.Label();
@@ -54,7 +54,7 @@
             this.pnlCard.Controls.Add(this.btnShowPassword);
             this.pnlCard.Controls.Add(this.txtPassword);
             this.pnlCard.Controls.Add(this.lblPassword);
-            this.pnlCard.Controls.Add(this.txtLogin);
+            this.pnlCard.Controls.Add(this.cmbLogin);
             this.pnlCard.Controls.Add(this.lblLogin);
             this.pnlCard.Controls.Add(this.lblSubtitle);
             this.pnlCard.Controls.Add(this.lblTitle);
@@ -112,9 +112,9 @@
             // 
             this.lblError.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Bold);
             this.lblError.ForeColor = System.Drawing.Color.Red;
-            this.lblError.Location = new System.Drawing.Point(95, 335);
+            this.lblError.Location = new System.Drawing.Point(50, 335);
             this.lblError.Name = "lblError";
-            this.lblError.Size = new System.Drawing.Size(305, 20);
+            this.lblError.Size = new System.Drawing.Size(390, 40);
             this.lblError.TabIndex = 17;
             this.lblError.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.lblError.Visible = false;
@@ -216,16 +216,16 @@
             this.lblPassword.TabIndex = 5;
             this.lblPassword.Text = "🔒 Пароль";
             // 
-            // txtLogin
+            // cmbLogin
             // 
-            this.txtLogin.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
-            this.txtLogin.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.txtLogin.Font = new System.Drawing.Font("Tahoma", 14F);
-            this.txtLogin.Location = new System.Drawing.Point(80, 115);
-            this.txtLogin.Name = "txtLogin";
-            this.txtLogin.Size = new System.Drawing.Size(305, 23);
-            this.txtLogin.TabIndex = 4;
-            this.txtLogin.TextChanged += new System.EventHandler(this.txtLogin_TextChanged);
+            this.cmbLogin.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbLogin.Font = new System.Drawing.Font("Tahoma", 12F);
+            this.cmbLogin.FormattingEnabled = true;
+            this.cmbLogin.Location = new System.Drawing.Point(80, 115);
+            this.cmbLogin.Name = "cmbLogin";
+            this.cmbLogin.Size = new System.Drawing.Size(305, 27);
+            this.cmbLogin.TabIndex = 4;
+            this.cmbLogin.SelectedIndexChanged += new System.EventHandler(this.cmbLogin_SelectedIndexChanged);
             // 
             // lblLogin
             // 
@@ -288,12 +288,12 @@
             this.Name = "LoginForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Авторизация";
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.MainForm_FormClosing);
             this.pnlCard.ResumeLayout(false);
             this.pnlCard.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pbCaptcha)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pbLogo)).EndInit();
             this.ResumeLayout(false);
-
         }
 
         private System.Windows.Forms.Panel pnlCard;
@@ -301,7 +301,7 @@
         private System.Windows.Forms.PictureBox pbLogo;
         private System.Windows.Forms.Label lblSubtitle;
         private System.Windows.Forms.Label lblLogin;
-        private System.Windows.Forms.TextBox txtLogin;
+        private System.Windows.Forms.ComboBox cmbLogin;
         private System.Windows.Forms.Label lblPassword;
         private System.Windows.Forms.TextBox txtPassword;
         private System.Windows.Forms.Button btnShowPassword;

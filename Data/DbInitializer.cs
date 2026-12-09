@@ -13,10 +13,7 @@ namespace BoardGame_Store
             {
                 conn.Open();
 
-                if (UserExists(conn, "admin") == false)
-                {
-                    CreateUser(conn, "Иванов Иван Иванович", "admin", "admin1234", "Администратор", "+7 (900) 000-00-01");
-                }
+                // Учетку admin БОЛЬШЕ НЕ СОЗДАЕМ, она захардкожена в LoginForm!
 
                 if (UserExists(conn, "manager") == false)
                 {
