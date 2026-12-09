@@ -17,14 +17,17 @@ namespace BoardGame_Store
         public LoginForm()
         {
             InitializeComponent();
+
+            // Настройка таймера блокировки
             blockTimer.Interval = 1000;
-            blockTimer.Tick += BlockTimer_Tick;
+            blockTimer.Tick += BlockTimer_Tick; // Ошибка CS0103 была здесь
+
             LoadCaptcha();
             UpdateLoginButtonState();
             LoadUsers();
         }
 
-        // Загрузка пользователей в ComboBox (ФИО для отображения, логин для работы)
+        // Загрузка пользователей в ComboBox
         private void LoadUsers()
         {
             try
@@ -117,7 +120,6 @@ namespace BoardGame_Store
             string password = txtPassword.Text;
             string captcha = txtCaptcha.Text.Trim();
 
-            // Проверка капчи (появится после ошибки)
             if (pbCaptcha.Visible == true)
             {
                 if (captchaGen.Validate(captcha) == false)
@@ -133,7 +135,6 @@ namespace BoardGame_Store
 
             bool isValid = false;
 
-            // 1. ПРОВЕРКА УЧЕТНОЙ ЗАПИСИ ПО УМОЛЧАНИЮ (Задание 02)
             if (login == "admin" && password == "admin")
             {
                 isValid = true;
@@ -143,14 +144,12 @@ namespace BoardGame_Store
             }
             else
             {
-                {
-                // 2. ПРОВЕРКА ЧЕРЕЗ БД
                 try
                 {
                     using (MySqlConnection conn = new MySqlConnection(DbConfig.BuildConnectionString()))
                     {
                         conn.Open();
-                        string hash = PasswordHelper.GetHash(password); // Хешируем введенный пароль
+                        string hash = PasswordHelper.GetHash(password);
                         string sql = "SELECT user_id, full_name, role FROM users WHERE login=@l AND password_hash=@p";
                         MySqlCommand cmd = new MySqlCommand(sql, conn);
                         cmd.Parameters.AddWithValue("@l", login);
@@ -182,7 +181,6 @@ namespace BoardGame_Store
                 else if (CurrentUser.Role == "Товаровед") new MainFormManager().ShowDialog();
                 else if (CurrentUser.Role == "Продавец") new MainFormSeller().ShowDialog();
 
-                // Сброс полей при выходе
                 txtPassword.Clear();
                 txtCaptcha.Clear();
                 lblError.Visible = false;
@@ -199,7 +197,6 @@ namespace BoardGame_Store
             {
                 failedAttempts++;
 
-                // ТЕКСТ ОШИБКИ СТРОГО ПО ЗАДАНИЮ
                 lblError.Text = "Вы ввели неверный логин или пароль. Пожалуйста, проверьте ещё раз введенные данные";
                 lblError.Visible = true;
 
@@ -245,12 +242,14 @@ namespace BoardGame_Store
             }
         }
 
+        // Этот метод тоже потерялся и вызывал ошибку
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
             if (!_isExitConfirmed) e.Cancel = true;
         }
     }
 
+    // Вспомогательный класс для ComboBox
     public class ComboBoxItem
     {
         public string Text { get; set; }
@@ -259,5 +258,3 @@ namespace BoardGame_Store
         public override string ToString() { return Text; }
     }
 }
-
-
