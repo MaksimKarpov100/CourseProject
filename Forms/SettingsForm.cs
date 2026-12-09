@@ -102,7 +102,8 @@ namespace BoardGame_Store
                     script.Execute();
                 }
 
-                txtDatabase.Text = "board_games_store";
+
+                txtDatabase.Text = "db07";
 
                 DbConfig.Server = txtServer.Text.Trim();
                 DbConfig.Port = (int)nudPort.Value;

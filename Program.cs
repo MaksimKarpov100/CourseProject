@@ -13,7 +13,7 @@ namespace BoardGame_Store
             Application.SetCompatibleTextRenderingDefault(false);
             DbConfig.Load();
 
-            // Проверка подключения при старте
+            // Проверка подключения к СУБД при старте (Задание 01)
             bool isConnected = false;
             try
             {
@@ -30,14 +30,14 @@ namespace BoardGame_Store
 
             if (!isConnected)
             {
-                MessageBox.Show("Не удалось подключиться к СУБД.\nПожалуйста, проверьте настройки подключения.", "Ошибка подключения", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Не удалось подключиться к СУБД.\nПожалуйста, настройте строку подключения.", "Ошибка подключения", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
                 using (SettingsForm settings = new SettingsForm())
                 {
-                    settings.ShowDialog(); // Даем пользователю настроить подключение
+                    settings.ShowDialog();
                 }
 
-                // После закрытия настроек проверяем еще раз
+                // Повторная проверка после закрытия формы настроек
                 try
                 {
                     using (MySqlConnection conn = new MySqlConnection(DbConfig.BuildConnectionString()))
@@ -48,8 +48,8 @@ namespace BoardGame_Store
                 }
                 catch
                 {
-                    MessageBox.Show("Подключение так и не было настроено. Выход из программы.", "Критическая ошибка", MessageBoxButtons.OK, MessageBoxIcon.Stop);
-                    return; // Выходим, если так и не подключились
+                    MessageBox.Show("Подключение так и не было настроено. Выход.", "Критическая ошибка", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                    return;
                 }
             }
 

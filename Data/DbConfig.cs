@@ -3,75 +3,47 @@ using System.IO;
 
 namespace BoardGame_Store
 {
-    // Класс с настройками БД и методами их сохранения/загрузки
     public static class DbConfig
     {
         public static string Server = "localhost";
         public static int Port = 3306;
-        public static string Database = "board_game_store";
+        public static string Database = "db07";
         public static string User = "root";
         public static string Password = "";
 
-        // Путь к файлу настроек. Используем AppData, чтобы не было ошибки прав доступа в Program Files
         private static string SettingsPath
         {
             get
             {
                 string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
                 string folder = Path.Combine(appData, "BoardGameStore");
-
-                if (!Directory.Exists(folder))
-                {
-                    Directory.CreateDirectory(folder);
-                }
-
+                if (!Directory.Exists(folder)) Directory.CreateDirectory(folder);
                 return Path.Combine(folder, "db_settings.ini");
             }
         }
 
-        // Собираем строку подключения для MySqlConnection
         public static string BuildConnectionString()
         {
-            string connectionString = "Server=" + Server + ";";
-            connectionString = connectionString + "Port=" + Port + ";";
-            connectionString = connectionString + "Database=" + Database + ";";
-            connectionString = connectionString + "Uid=" + User + ";";
-            connectionString = connectionString + "Pwd=" + Password + ";";
-            connectionString = connectionString + "CharSet=utf8mb4;";
-            connectionString = connectionString + "AllowPublicKeyRetrieval=True;";
-
-            return connectionString;
+            return "Server=" + Server + ";Port=" + Port + ";Database=" + Database + ";Uid=" + User + ";Pwd=" + Password + ";CharSet=utf8mb4;AllowPublicKeyRetrieval=True;";
         }
 
-        // Сохраняем настройки в файл
         public static void Save()
         {
             try
             {
-                string[] lines = new string[5];
-                lines[0] = Server;
-                lines[1] = Port.ToString();
-                lines[2] = Database;
-                lines[3] = User;
-                lines[4] = Password;
-
+                string[] lines = { Server, Port.ToString(), Database, User, Password };
                 File.WriteAllLines(SettingsPath, lines);
             }
-            catch
-            {
-                // Ошибки записи игнорируем
-            }
+            catch { }
         }
 
-        // Загружаем настройки из файла
         public static void Load()
         {
             try
             {
-                if (File.Exists(SettingsPath) == true)
+                if (File.Exists(SettingsPath))
                 {
                     string[] lines = File.ReadAllLines(SettingsPath);
-
                     if (lines.Length >= 5)
                     {
                         Server = lines[0];
@@ -82,10 +54,7 @@ namespace BoardGame_Store
                     }
                 }
             }
-            catch
-            {
-                // Ошибки чтения игнорируем
-            }
+            catch { }
         }
     }
 }
