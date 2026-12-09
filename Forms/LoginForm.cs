@@ -133,7 +133,7 @@ namespace BoardGame_Store
 
             bool isValid = false;
 
-            // 1. ПРОВЕРКА АДМИНА (не в БД)
+            // 1. ПРОВЕРКА УЧЕТНОЙ ЗАПИСИ ПО УМОЛЧАНИЮ (Задание 02)
             if (login == "admin" && password == "admin")
             {
                 isValid = true;
@@ -143,6 +143,7 @@ namespace BoardGame_Store
             }
             else
             {
+                {
                 // 2. ПРОВЕРКА ЧЕРЕЗ БД
                 try
                 {
@@ -250,7 +251,6 @@ namespace BoardGame_Store
         }
     }
 
-    // Вспомогательный класс для ComboBox
     public class ComboBoxItem
     {
         public string Text { get; set; }
@@ -259,3 +259,5 @@ namespace BoardGame_Store
         public override string ToString() { return Text; }
     }
 }
+
+
