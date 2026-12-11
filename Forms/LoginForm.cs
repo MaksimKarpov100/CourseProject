@@ -120,14 +120,16 @@ namespace BoardGame_Store
             string password = txtPassword.Text;
             string captcha = txtCaptcha.Text.Trim();
 
+            // Если капча видима, проверяем её в первую очередь
             if (pbCaptcha.Visible == true)
             {
                 if (captchaGen.Validate(captcha) == false)
                 {
                     lblError.Text = "Неверная капча!";
                     lblError.Visible = true;
-                    failedAttempts++;
-                    if (failedAttempts >= 3) StartBlock();
+
+                    // Блокировка на 10 секунд при неверной капче (по заданию)
+                    StartBlock();
                     LoadCaptcha();
                     return;
                 }
@@ -209,7 +211,6 @@ namespace BoardGame_Store
                     LoadCaptcha();
                 }
 
-                if (failedAttempts >= 3) StartBlock();
                 txtPassword.Clear();
                 UpdateLoginButtonState();
             }
