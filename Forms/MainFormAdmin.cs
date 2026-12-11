@@ -2,7 +2,7 @@
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using BoardGame_Store.Helpers; // Обязательно для BackupHelper
+using BoardGame_Store.Helpers;
 
 namespace BoardGame_Store
 {
@@ -17,7 +17,7 @@ namespace BoardGame_Store
 
         private Timer inactivityTimer;
         private int inactivitySeconds = 0;
-        private const int TimeoutLimit = 300; // 5 минут
+        private int TimeoutLimit = 30; // По умолчанию 30 секунд
         private bool isLoggingOut = false;
 
         public MainFormAdmin()
@@ -26,6 +26,9 @@ namespace BoardGame_Store
 
             lblUserInfo.Text = CurrentUser.FullName + " (" + CurrentUser.Role + ")";
             tabMain.SelectedTab = tabOrders;
+
+            // Читаем настройку времени бездействия (если она есть в настройках проекта)
+            try { TimeoutLimit = Properties.Settings.Default.IdleTimeoutSeconds; } catch { TimeoutLimit = 30; }
 
             if (ordersForm == null || ordersForm.IsDisposed)
             {
@@ -39,7 +42,6 @@ namespace BoardGame_Store
             Task.Run(() => MakeAutoBackup("вход"));
         }
 
-        // Метод авто-бэкапа
         private void MakeAutoBackup(string reason)
         {
             try
@@ -59,10 +61,11 @@ namespace BoardGame_Store
         private void SetupInactivityTimer()
         {
             inactivityTimer = new Timer();
-            inactivityTimer.Interval = 1000;
+            inactivityTimer.Interval = 1000; // Тик каждую секунду
             inactivityTimer.Tick += InactivityTimer_Tick;
             inactivityTimer.Start();
 
+            // Сбрасываем таймер при любой активности
             this.MouseMove += ResetInactivity;
             this.KeyDown += ResetInactivity;
             this.MouseClick += ResetInactivity;
@@ -74,12 +77,20 @@ namespace BoardGame_Store
         private void InactivityTimer_Tick(object sender, EventArgs e)
         {
             inactivitySeconds++;
+
             if (inactivitySeconds >= TimeoutLimit)
             {
                 inactivityTimer.Stop();
-                MessageBox.Show("Сеанс завершен из-за неактивности (5 минут бездействия).", "Автоматический выход", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Система заблокирована из-за отсутствия активности более " + TimeoutLimit + " секунд.", "Блокировка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
                 isLoggingOut = true;
-                this.Close();
+                this.Hide();
+
+                // Возвращаемся на форму авторизации
+                LoginForm login = new LoginForm();
+                login.ShowDialog();
+
+                this.Close(); // Закрываем главную форму после возврата на логин
             }
         }
 
@@ -87,13 +98,12 @@ namespace BoardGame_Store
         {
             if (MessageHelper.AskConfirm("Вы уверены, что хотите выйти из системы?") == true)
             {
-                MakeAutoBackup("выход"); // Автобэкап при выходе
+                MakeAutoBackup("выход");
                 isLoggingOut = true;
                 this.Close();
             }
         }
 
-        // Перехват закрытия через крестик, чтобы сделать бэкап
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             if (!isLoggingOut)

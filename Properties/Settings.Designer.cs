@@ -82,5 +82,17 @@ namespace BoardGame_Store.Properties {
                 this["DbPassword"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("30")]
+        public int IdleTimeoutSeconds {
+            get {
+                return ((int)(this["IdleTimeoutSeconds"]));
+            }
+            set {
+                this["IdleTimeoutSeconds"] = value;
+            }
+        }
     }
 }
