@@ -24,7 +24,7 @@
             this.cmbCategory = new System.Windows.Forms.ComboBox();
             this.lblSort = new System.Windows.Forms.Label();
             this.cmbSort = new System.Windows.Forms.ComboBox();
-            this.dgvGames = new System.Windows.Forms.DataGridView();
+            this.flpCatalog = new System.Windows.Forms.FlowLayoutPanel();
             this.lblCount = new System.Windows.Forms.Label();
             this.panelPagination = new System.Windows.Forms.Panel();
             this.btnFirst = new System.Windows.Forms.Button();
@@ -38,14 +38,7 @@
             this.btnAdd = new System.Windows.Forms.Button();
             this.btnEdit = new System.Windows.Forms.Button();
             this.btnDelete = new System.Windows.Forms.Button();
-            this.pnlLegendGreen = new System.Windows.Forms.Panel();
-            this.lblLegendGreen = new System.Windows.Forms.Label();
-            this.pnlLegendYellow = new System.Windows.Forms.Panel();
-            this.lblLegendYellow = new System.Windows.Forms.Label();
-            this.pnlLegendRed = new System.Windows.Forms.Panel();
-            this.lblLegendRed = new System.Windows.Forms.Label();
             this.panelFilters.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvGames)).BeginInit();
             this.panelPagination.SuspendLayout();
             this.panelButtons.SuspendLayout();
             this.SuspendLayout();
@@ -59,7 +52,7 @@
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(1000, 40);
             this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "Управление товарами";
+            this.lblTitle.Text = "Управление товарами (Макет)";
             this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // panelFilters
@@ -143,29 +136,17 @@
             this.cmbSort.TabIndex = 5;
             this.cmbSort.SelectedIndexChanged += new System.EventHandler(this.cmbSort_SelectedIndexChanged);
             // 
-            // dgvGames
+            // flpCatalog
             // 
-            this.dgvGames.AllowUserToAddRows = false;
-            this.dgvGames.AllowUserToDeleteRows = false;
-            this.dgvGames.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+            this.flpCatalog.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
             | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.dgvGames.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvGames.BackgroundColor = System.Drawing.Color.White;
-            this.dgvGames.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.dgvGames.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvGames.Font = new System.Drawing.Font("Tahoma", 10F);
-            this.dgvGames.Location = new System.Drawing.Point(15, 105);
-            this.dgvGames.Name = "dgvGames";
-            this.dgvGames.ReadOnly = true;
-            this.dgvGames.RowHeadersVisible = false;
-            this.dgvGames.RowTemplate.Height = 50;
-            this.dgvGames.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvGames.Size = new System.Drawing.Size(970, 430);
-            this.dgvGames.TabIndex = 3;
-            this.dgvGames.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvGames_CellDoubleClick);
-            this.dgvGames.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvGames_CellFormatting);
-            this.dgvGames.SelectionChanged += new System.EventHandler(this.dgvGames_SelectionChanged);
+            this.flpCatalog.AutoScroll = true;
+            this.flpCatalog.BackColor = System.Drawing.Color.White;
+            this.flpCatalog.Location = new System.Drawing.Point(15, 105);
+            this.flpCatalog.Name = "flpCatalog";
+            this.flpCatalog.Size = new System.Drawing.Size(970, 430);
+            this.flpCatalog.TabIndex = 3;
             // 
             // lblCount
             // 
@@ -199,7 +180,6 @@
             this.btnFirst.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnFirst.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnFirst.FlatAppearance.BorderSize = 0;
-            this.btnFirst.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(85)))), ((int)(((byte)(85)))), ((int)(((byte)(85)))));
             this.btnFirst.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnFirst.Font = new System.Drawing.Font("Trebuchet MS", 9F, System.Drawing.FontStyle.Regular);
             this.btnFirst.ForeColor = System.Drawing.Color.White;
@@ -216,7 +196,6 @@
             this.btnPrev.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnPrev.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnPrev.FlatAppearance.BorderSize = 0;
-            this.btnPrev.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(85)))), ((int)(((byte)(85)))), ((int)(((byte)(85)))));
             this.btnPrev.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnPrev.Font = new System.Drawing.Font("Trebuchet MS", 9F, System.Drawing.FontStyle.Regular);
             this.btnPrev.ForeColor = System.Drawing.Color.White;
@@ -243,7 +222,6 @@
             this.btnNext.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnNext.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnNext.FlatAppearance.BorderSize = 0;
-            this.btnNext.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(85)))), ((int)(((byte)(85)))), ((int)(((byte)(85)))));
             this.btnNext.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNext.Font = new System.Drawing.Font("Trebuchet MS", 9F, System.Drawing.FontStyle.Regular);
             this.btnNext.ForeColor = System.Drawing.Color.White;
@@ -260,7 +238,6 @@
             this.btnLast.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnLast.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnLast.FlatAppearance.BorderSize = 0;
-            this.btnLast.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(85)))), ((int)(((byte)(85)))), ((int)(((byte)(85)))));
             this.btnLast.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnLast.Font = new System.Drawing.Font("Trebuchet MS", 9F, System.Drawing.FontStyle.Regular);
             this.btnLast.ForeColor = System.Drawing.Color.White;
@@ -304,12 +281,6 @@
             this.panelButtons.Controls.Add(this.btnAdd);
             this.panelButtons.Controls.Add(this.btnEdit);
             this.panelButtons.Controls.Add(this.btnDelete);
-            this.panelButtons.Controls.Add(this.pnlLegendGreen);
-            this.panelButtons.Controls.Add(this.lblLegendGreen);
-            this.panelButtons.Controls.Add(this.pnlLegendYellow);
-            this.panelButtons.Controls.Add(this.lblLegendYellow);
-            this.panelButtons.Controls.Add(this.pnlLegendRed);
-            this.panelButtons.Controls.Add(this.lblLegendRed);
             this.panelButtons.Location = new System.Drawing.Point(15, 620);
             this.panelButtons.Name = "panelButtons";
             this.panelButtons.Size = new System.Drawing.Size(970, 45);
@@ -320,7 +291,6 @@
             this.btnAdd.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnAdd.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnAdd.FlatAppearance.BorderSize = 0;
-            this.btnAdd.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(85)))), ((int)(((byte)(85)))), ((int)(((byte)(85)))));
             this.btnAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAdd.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Regular);
             this.btnAdd.ForeColor = System.Drawing.Color.White;
@@ -337,7 +307,6 @@
             this.btnEdit.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnEdit.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnEdit.FlatAppearance.BorderSize = 0;
-            this.btnEdit.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(85)))), ((int)(((byte)(85)))), ((int)(((byte)(85)))));
             this.btnEdit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnEdit.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Regular);
             this.btnEdit.ForeColor = System.Drawing.Color.White;
@@ -354,7 +323,6 @@
             this.btnDelete.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.btnDelete.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnDelete.FlatAppearance.BorderSize = 0;
-            this.btnDelete.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(85)))), ((int)(((byte)(85)))), ((int)(((byte)(85)))));
             this.btnDelete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnDelete.Font = new System.Drawing.Font("Trebuchet MS", 10F, System.Drawing.FontStyle.Regular);
             this.btnDelete.ForeColor = System.Drawing.Color.White;
@@ -366,69 +334,6 @@
             this.btnDelete.UseVisualStyleBackColor = false;
             this.btnDelete.Click += new System.EventHandler(this.btnDelete_Click);
             // 
-            // pnlLegendGreen
-            // 
-            this.pnlLegendGreen.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.pnlLegendGreen.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(240)))), ((int)(((byte)(210)))));
-            this.pnlLegendGreen.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlLegendGreen.Location = new System.Drawing.Point(600, 15);
-            this.pnlLegendGreen.Name = "pnlLegendGreen";
-            this.pnlLegendGreen.Size = new System.Drawing.Size(15, 15);
-            this.pnlLegendGreen.TabIndex = 3;
-            // 
-            // lblLegendGreen
-            // 
-            this.lblLegendGreen.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblLegendGreen.AutoSize = true;
-            this.lblLegendGreen.Font = new System.Drawing.Font("Tahoma", 9F);
-            this.lblLegendGreen.Location = new System.Drawing.Point(620, 15);
-            this.lblLegendGreen.Name = "lblLegendGreen";
-            this.lblLegendGreen.Size = new System.Drawing.Size(56, 14);
-            this.lblLegendGreen.TabIndex = 4;
-            this.lblLegendGreen.Text = "> 10 шт.";
-            // 
-            // pnlLegendYellow
-            // 
-            this.pnlLegendYellow.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.pnlLegendYellow.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(245)))), ((int)(((byte)(200)))));
-            this.pnlLegendYellow.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlLegendYellow.Location = new System.Drawing.Point(730, 15);
-            this.pnlLegendYellow.Name = "pnlLegendYellow";
-            this.pnlLegendYellow.Size = new System.Drawing.Size(15, 15);
-            this.pnlLegendYellow.TabIndex = 5;
-            // 
-            // lblLegendYellow
-            // 
-            this.lblLegendYellow.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblLegendYellow.AutoSize = true;
-            this.lblLegendYellow.Font = new System.Drawing.Font("Tahoma", 9F);
-            this.lblLegendYellow.Location = new System.Drawing.Point(750, 15);
-            this.lblLegendYellow.Name = "lblLegendYellow";
-            this.lblLegendYellow.Size = new System.Drawing.Size(54, 14);
-            this.lblLegendYellow.TabIndex = 6;
-            this.lblLegendYellow.Text = "4-10 шт.";
-            // 
-            // pnlLegendRed
-            // 
-            this.pnlLegendRed.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.pnlLegendRed.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(210)))), ((int)(((byte)(210)))));
-            this.pnlLegendRed.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlLegendRed.Location = new System.Drawing.Point(860, 15);
-            this.pnlLegendRed.Name = "pnlLegendRed";
-            this.pnlLegendRed.Size = new System.Drawing.Size(15, 15);
-            this.pnlLegendRed.TabIndex = 7;
-            // 
-            // lblLegendRed
-            // 
-            this.lblLegendRed.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblLegendRed.AutoSize = true;
-            this.lblLegendRed.Font = new System.Drawing.Font("Tahoma", 9F);
-            this.lblLegendRed.Location = new System.Drawing.Point(880, 15);
-            this.lblLegendRed.Name = "lblLegendRed";
-            this.lblLegendRed.Size = new System.Drawing.Size(49, 14);
-            this.lblLegendRed.TabIndex = 8;
-            this.lblLegendRed.Text = "< 4 шт.";
-            // 
             // GamesForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 16F);
@@ -439,7 +344,7 @@
             this.Controls.Add(this.panelButtons);
             this.Controls.Add(this.panelPagination);
             this.Controls.Add(this.lblCount);
-            this.Controls.Add(this.dgvGames);
+            this.Controls.Add(this.flpCatalog);
             this.Controls.Add(this.panelFilters);
             this.Controls.Add(this.lblTitle);
             this.Font = new System.Drawing.Font("Tahoma", 10F);
@@ -451,13 +356,12 @@
             this.Load += new System.EventHandler(this.GamesForm_Load);
             this.panelFilters.ResumeLayout(false);
             this.panelFilters.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvGames)).EndInit();
             this.panelPagination.ResumeLayout(false);
             this.panelPagination.PerformLayout();
             this.panelButtons.ResumeLayout(false);
-            this.panelButtons.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
+
         }
 
         private System.Windows.Forms.Label lblTitle;
@@ -468,7 +372,7 @@
         private System.Windows.Forms.ComboBox cmbCategory;
         private System.Windows.Forms.Label lblSort;
         private System.Windows.Forms.ComboBox cmbSort;
-        private System.Windows.Forms.DataGridView dgvGames;
+        private System.Windows.Forms.FlowLayoutPanel flpCatalog;
         private System.Windows.Forms.Label lblCount;
         private System.Windows.Forms.Panel panelPagination;
         private System.Windows.Forms.Button btnFirst;
@@ -482,11 +386,5 @@
         private System.Windows.Forms.Button btnAdd;
         private System.Windows.Forms.Button btnEdit;
         private System.Windows.Forms.Button btnDelete;
-        private System.Windows.Forms.Panel pnlLegendGreen;
-        private System.Windows.Forms.Label lblLegendGreen;
-        private System.Windows.Forms.Panel pnlLegendYellow;
-        private System.Windows.Forms.Label lblLegendYellow;
-        private System.Windows.Forms.Panel pnlLegendRed;
-        private System.Windows.Forms.Label lblLegendRed;
     }
 }

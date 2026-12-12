@@ -152,7 +152,11 @@ namespace BoardGame_Store
                     {
                         conn.Open();
                         string hash = PasswordHelper.GetHash(password);
-                        string sql = "SELECT user_id, full_name, role FROM users WHERE login=@l AND password_hash=@p";
+                        string sql = @"SELECT u.user_id, u.full_name, r.role_name 
+                                       FROM users u 
+                                       JOIN roles r ON u.role_id = r.role_id 
+                                       WHERE u.login=@l AND u.password_hash=@p";
+
                         MySqlCommand cmd = new MySqlCommand(sql, conn);
                         cmd.Parameters.AddWithValue("@l", login);
                         cmd.Parameters.AddWithValue("@p", hash);
@@ -164,7 +168,7 @@ namespace BoardGame_Store
                                 isValid = true;
                                 CurrentUser.UserId = Convert.ToInt32(r["user_id"]);
                                 CurrentUser.FullName = r["full_name"].ToString();
-                                CurrentUser.Role = r["role"].ToString();
+                                CurrentUser.Role = r["role_name"].ToString(); 
                             }
                         }
                     }

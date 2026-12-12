@@ -41,34 +41,33 @@ namespace BoardGame_Store
                 string whereClause = " WHERE 1=1 ";
                 Dictionary<string, object> parameters = new Dictionary<string, object>();
 
-                // Живой поиск по ФИО или логину
                 if (string.IsNullOrWhiteSpace(txtSearch.Text) == false && txtSearch.Text != "Поиск...")
                 {
-                    whereClause = whereClause + " AND (full_name LIKE @search OR login LIKE @search) ";
+                    whereClause += " AND (u.full_name LIKE @search OR u.login LIKE @search) ";
                     parameters.Add("@search", "%" + txtSearch.Text + "%");
                 }
 
-                // Фильтр по роли
                 if (cmbRoleFilter.SelectedIndex > 0)
                 {
-                    whereClause = whereClause + " AND role = @role ";
+                    whereClause += " AND r.role_name = @role ";
                     parameters.Add("@role", cmbRoleFilter.SelectedItem.ToString());
                 }
 
-                string countSql = "SELECT COUNT(*) FROM users " + whereClause;
+                string countSql = "SELECT COUNT(*) FROM users u JOIN roles r ON u.role_id = r.role_id " + whereClause;
                 totalRecords = Convert.ToInt32(DatabaseHelper.ExecuteScalar(countSql, parameters));
-
                 totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
-
                 if (totalPages < 1) totalPages = 1;
                 if (currentPage > totalPages) currentPage = totalPages;
 
-                // Сортировка
-                string orderBy = " ORDER BY full_name ASC ";
-                if (cmbSort.SelectedIndex == 1) orderBy = " ORDER BY login ASC ";
-                else if (cmbSort.SelectedIndex == 2) orderBy = " ORDER BY role ASC ";
+                string orderBy = " ORDER BY u.full_name ASC ";
+                if (cmbSort.SelectedIndex == 1) orderBy = " ORDER BY u.login ASC ";
+                else if (cmbSort.SelectedIndex == 2) orderBy = " ORDER BY r.role_name ASC ";
 
-                string sqlData = "SELECT user_id AS ID, full_name AS 'ФИО', login AS 'Логин', role AS 'Роль', phone AS 'Телефон' FROM users " + whereClause + orderBy + " LIMIT @offset, @pageSize";
+                string sqlData = @"SELECT u.user_id AS ID, u.full_name AS 'ФИО', u.login AS 'Логин', 
+                                          r.role_name AS 'Роль', u.phone AS 'Телефон' 
+                                   FROM users u 
+                                   JOIN roles r ON u.role_id = r.role_id "
+                                   + whereClause + orderBy + " LIMIT @offset, @pageSize";
 
                 parameters.Add("@offset", (currentPage - 1) * pageSize);
                 parameters.Add("@pageSize", pageSize);
@@ -76,32 +75,18 @@ namespace BoardGame_Store
                 DataTable dt = DatabaseHelper.ExecuteQuery(sqlData, parameters);
                 dgvUsers.DataSource = dt;
 
-                // Прячем колонку с ID, она нам не нужна для глаз
-                if (dgvUsers.Columns.Contains("ID") == true)
-                {
-                    dgvUsers.Columns["ID"].Visible = false;
-                }
+                if (dgvUsers.Columns.Contains("ID")) dgvUsers.Columns["ID"].Visible = false;
 
-                // Маскируем персональные данные прямо в таблице (152-ФЗ)
                 foreach (DataGridViewRow row in dgvUsers.Rows)
                 {
-                    if (row.Cells["ФИО"].Value != null)
-                    {
-                        row.Cells["ФИО"].Value = MaskName(row.Cells["ФИО"].Value.ToString());
-                    }
-                    if (row.Cells["Телефон"].Value != null)
-                    {
-                        row.Cells["Телефон"].Value = MaskPhone(row.Cells["Телефон"].Value.ToString());
-                    }
+                    if (row.Cells["ФИО"].Value != null) row.Cells["ФИО"].Value = MaskName(row.Cells["ФИО"].Value.ToString());
+                    if (row.Cells["Телефон"].Value != null) row.Cells["Телефон"].Value = MaskPhone(row.Cells["Телефон"].Value.ToString());
                 }
 
                 lblCount.Text = "Количество записей: " + totalRecords;
                 lblPageInfo.Text = "Страница " + currentPage + " из " + totalPages;
             }
-            catch (Exception ex)
-            {
-                MessageHelper.ShowError("Ошибка загрузки пользователей: " + ex.Message);
-            }
+            catch (Exception ex) { MessageHelper.ShowError("Ошибка загрузки пользователей: " + ex.Message); }
         }
 
         // Сокращаем ФИО до "Иванов И.И."
