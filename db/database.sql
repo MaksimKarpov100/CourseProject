@@ -1,34 +1,49 @@
-CREATE DATABASE IF NOT EXISTS db07 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+DROP DATABASE IF EXISTS db07;
+CREATE DATABASE db07 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE db07;
 
-CREATE TABLE IF NOT EXISTS statuses (
+-- 1. Справочник ролей
+CREATE TABLE roles (
+    role_id INT AUTO_INCREMENT PRIMARY KEY,
+    role_name VARCHAR(50) NOT NULL UNIQUE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO roles (role_name) VALUES 
+('Администратор'), ('Товаровед'), ('Продавец');
+
+-- 2. Пользователи (теперь ссылаются на роль через role_id)
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    login VARCHAR(32) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role_id INT NOT NULL,
+    phone VARCHAR(20),
+    registration_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_user_role FOREIGN KEY (role_id) REFERENCES roles(role_id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 3. Остальные таблицы
+CREATE TABLE statuses (
     status_id INT AUTO_INCREMENT PRIMARY KEY,
     status_name VARCHAR(50) NOT NULL UNIQUE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS categories (
+INSERT INTO statuses (status_name) VALUES ('Новый'), ('Не готов'), ('Готов'), ('Отменён');
+
+CREATE TABLE categories (
     category_id INT AUTO_INCREMENT PRIMARY KEY,
     category_name VARCHAR(100) NOT NULL UNIQUE,
     description TEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS users (
-    user_id INT AUTO_INCREMENT PRIMARY KEY,
-    full_name VARCHAR(100) NOT NULL,
-    login VARCHAR(32) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    role ENUM('Администратор', 'Товаровед', 'Продавец') NOT NULL,
-    phone VARCHAR(20),
-    registration_date DATETIME DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE IF NOT EXISTS customers (
+CREATE TABLE customers (
     customer_id INT AUTO_INCREMENT PRIMARY KEY,
     full_name VARCHAR(100) NOT NULL,
     phone VARCHAR(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS board_games (
+CREATE TABLE board_games (
     game_id INT AUTO_INCREMENT PRIMARY KEY,
     category_id INT,
     title VARCHAR(200) NOT NULL,
@@ -39,11 +54,10 @@ CREATE TABLE IF NOT EXISTS board_games (
     max_players INT,
     age_rating VARCHAR(10),
     image_data LONGBLOB,
-    CONSTRAINT fk_game_category FOREIGN KEY (category_id)
-        REFERENCES categories(category_id) ON DELETE SET NULL
+    CONSTRAINT fk_game_category FOREIGN KEY (category_id) REFERENCES categories(category_id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS orders (
+CREATE TABLE orders (
     order_id INT AUTO_INCREMENT PRIMARY KEY,
     customer_id INT NOT NULL,
     user_id INT NOT NULL,
@@ -55,28 +69,30 @@ CREATE TABLE IF NOT EXISTS orders (
     total_with_discount DECIMAL(10,2) DEFAULT 0.00,
     total_amount DECIMAL(10,2) DEFAULT 0.00,
     shipping_address VARCHAR(255),
-    CONSTRAINT fk_order_customer FOREIGN KEY (customer_id)
-        REFERENCES customers(customer_id) ON DELETE RESTRICT,
-    CONSTRAINT fk_order_user FOREIGN KEY (user_id)
-        REFERENCES users(user_id) ON DELETE RESTRICT,
-    CONSTRAINT fk_order_status FOREIGN KEY (status_id)
-        REFERENCES statuses(status_id) ON DELETE RESTRICT
+    CONSTRAINT fk_order_customer FOREIGN KEY (customer_id) REFERENCES customers(customer_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_order_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_order_status FOREIGN KEY (status_id) REFERENCES statuses(status_id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS order_items (
+CREATE TABLE order_items (
     order_item_id INT AUTO_INCREMENT PRIMARY KEY,
     order_id INT NOT NULL,
     game_id INT NOT NULL,
     quantity INT NOT NULL CHECK (quantity > 0),
     unit_price DECIMAL(10,2) NOT NULL CHECK (unit_price >= 0),
-    CONSTRAINT fk_item_order FOREIGN KEY (order_id)
-        REFERENCES orders(order_id) ON DELETE CASCADE,
-    CONSTRAINT fk_item_game FOREIGN KEY (game_id)
-        REFERENCES board_games(game_id) ON DELETE RESTRICT
+    CONSTRAINT fk_item_order FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE,
+    CONSTRAINT fk_item_game FOREIGN KEY (game_id) REFERENCES board_games(game_id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT IGNORE INTO statuses (status_name) VALUES
-('Новый'),
-('Не готов'),
-('Готов'),
-('Отменён');
+-- 4. Таблица списаний (Задание 06)
+CREATE TABLE write_offs (
+    write_off_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    game_id INT NOT NULL,
+    quantity INT NOT NULL,
+    reason VARCHAR(255) NOT NULL,
+    total_sum DECIMAL(10,2) NOT NULL,
+    write_off_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_writeoff_user FOREIGN KEY (user_id) REFERENCES users(user_id),
+    CONSTRAINT fk_writeoff_game FOREIGN KEY (game_id) REFERENCES board_games(game_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
