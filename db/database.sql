@@ -95,4 +95,4 @@ CREATE TABLE write_offs (
     write_off_date DATETIME DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_writeoff_user FOREIGN KEY (user_id) REFERENCES users(user_id),
     CONSTRAINT fk_writeoff_game FOREIGN KEY (game_id) REFERENCES board_games(game_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;    

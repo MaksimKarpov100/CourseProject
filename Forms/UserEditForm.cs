@@ -27,36 +27,90 @@ namespace BoardGame_Store
 
         private void UserEditForm_Load(object sender, EventArgs e)
         {
-            // Если передан ID, значит это редактирование - грузим данные
-            if (userId > 0)
+            try
             {
-                LoadUserData();
+                // Грузим роли из БД
+                DataTable dtRoles = DatabaseHelper.ExecuteQuery("SELECT role_id, role_name FROM roles");
+                cmbRole.DataSource = dtRoles;
+                cmbRole.DisplayMember = "role_name";
+                cmbRole.ValueMember = "role_id";
+
+                if (userId > 0) LoadUserData();
             }
+            catch (Exception ex) { MessageHelper.ShowError("Ошибка загрузки ролей: " + ex.Message); }
         }
 
-        // Метод загрузки данных пользователя из БД
         private void LoadUserData()
         {
             try
             {
                 Dictionary<string, object> parameters = new Dictionary<string, object>();
                 parameters.Add("@id", userId);
-
-                string sql = "SELECT full_name, login, role, phone FROM users WHERE user_id=@id";
+                string sql = "SELECT full_name, login, role_id, phone FROM users WHERE user_id=@id";
                 DataTable dt = DatabaseHelper.ExecuteQuery(sql, parameters);
 
                 if (dt.Rows.Count > 0)
                 {
-                    // Заполняем поля на форме полученными данными
                     txtName.Text = dt.Rows[0]["full_name"].ToString();
                     txtLogin.Text = dt.Rows[0]["login"].ToString();
-                    cmbRole.SelectedItem = dt.Rows[0]["role"].ToString();
-                    mtxtPhone.Text = dt.Rows[0]["phone"].ToString(); // Используем маску для телефона
+                    cmbRole.SelectedValue = dt.Rows[0]["role_id"]; // Выбираем роль по ID
+                    mtxtPhone.Text = dt.Rows[0]["phone"].ToString();
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) { MessageHelper.ShowError("Ошибка: " + ex.Message); }
+        }
+
+        private void btnSave_Click(object sender, EventArgs e)
+        {
+            string name = txtName.Text.Trim();
+            string login = txtLogin.Text.Trim();
+            string password = txtPassword.Text;
+
+            // Валидации оставляем как были...
+            if (string.IsNullOrWhiteSpace(name)) { MessageHelper.ShowWarning("Введите ФИО!"); return; }
+            if (!ValidationHelper.IsRussianText(name)) { MessageHelper.ShowWarning("Только русские буквы!"); return; }
+            if (login.Length < 4 || login.Length > 32) { MessageHelper.ShowWarning("Логин 4-32 символа!"); return; }
+            if ((userId == 0 || !string.IsNullOrWhiteSpace(password)) && (password.Length < 8 || password.Length > 64)) { MessageHelper.ShowWarning("Пароль 8-64 символа!"); return; }
+            if (cmbRole.SelectedIndex == -1) { MessageHelper.ShowWarning("Выберите роль!"); return; }
+
+            try
             {
-                MessageHelper.ShowError("Ошибка загрузки данных пользователя: " + ex.Message);
+                Dictionary<string, object> parameters = new Dictionary<string, object>();
+                parameters.Add("@n", name);
+                parameters.Add("@l", login);
+                parameters.Add("@rid", cmbRole.SelectedValue);
+                parameters.Add("@ph", mtxtPhone.Text);
+
+                if (userId == 0)
+                {
+                    parameters.Add("@p", PasswordHelper.GetHash(password));
+                    string sql = "INSERT INTO users (full_name, login, password_hash, role_id, phone) VALUES (@n, @l, @p, @rid, @ph)";
+                    DatabaseHelper.ExecuteNonQuery(sql, parameters);
+                }
+                else
+                {
+                    parameters.Add("@id", userId);
+                    if (!string.IsNullOrWhiteSpace(password))
+                    {
+                        parameters.Add("@p", PasswordHelper.GetHash(password));
+                        string sql = "UPDATE users SET full_name=@n, login=@l, role_id=@rid, phone=@ph, password_hash=@p WHERE user_id=@id";
+                        DatabaseHelper.ExecuteNonQuery(sql, parameters);
+                    }
+                    else
+                    {
+                        string sql = "UPDATE users SET full_name=@n, login=@l, role_id=@rid, phone=@ph WHERE user_id=@id";
+                        DatabaseHelper.ExecuteNonQuery(sql, parameters);
+                    }
+                }
+
+                MessageHelper.ShowInfo("Данные сохранены!");
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
+            catch (MySqlException ex)
+            {
+                if (ex.Number == 1062) MessageHelper.ShowError("Логин уже существует!");
+                else MessageHelper.ShowError("Ошибка БД: " + ex.Message);
             }
         }
 
@@ -72,113 +126,6 @@ namespace BoardGame_Store
             {
                 txtPassword.PasswordChar = '●';
                 btnShowPass.Text = "👁"; // Возвращаем "глаз"
-            }
-        }
-
-        // Сохранение пользователя (добавление или обновление)
-        private void btnSave_Click(object sender, EventArgs e)
-        {
-            string name = txtName.Text.Trim();
-            string login = txtLogin.Text.Trim();
-            string password = txtPassword.Text;
-
-            // Валидация ФИО
-            if (string.IsNullOrWhiteSpace(name) == true)
-            {
-                MessageHelper.ShowWarning("Введите ФИО!");
-                return;
-            }
-
-            if (ValidationHelper.IsRussianText(name) == false)
-            {
-                MessageHelper.ShowWarning("ФИО должно содержать только русские буквы и дефис!");
-                return;
-            }
-
-            // Валидация длины логина
-            if (login.Length < 4 || login.Length > 32)
-            {
-                MessageHelper.ShowWarning("Логин должен быть от 4 до 32 символов!");
-                return;
-            }
-
-            // Валидация пароля (только если создаем нового или если поле не пустое при редактировании)
-            if (userId == 0 || string.IsNullOrWhiteSpace(password) == false)
-            {
-                if (password.Length < 8 || password.Length > 64)
-                {
-                    MessageHelper.ShowWarning("Пароль должен быть от 8 до 64 символов!");
-                    return;
-                }
-            }
-
-            // Проверка, что выбрана роль
-            if (cmbRole.SelectedIndex == -1)
-            {
-                MessageHelper.ShowWarning("Выберите роль!");
-                return;
-            }
-
-            try
-            {
-                if (userId == 0)
-                {
-                    // Хэшируем пароль перед сохранением
-                    string hash = PasswordHelper.GetHash(password);
-
-                    Dictionary<string, object> parameters = new Dictionary<string, object>();
-                    parameters.Add("@n", name);
-                    parameters.Add("@l", login);
-                    parameters.Add("@p", hash);
-                    parameters.Add("@r", cmbRole.SelectedItem.ToString());
-                    parameters.Add("@ph", mtxtPhone.Text);
-
-                    string sql = "INSERT INTO users (full_name, login, password_hash, role, phone) VALUES (@n, @l, @p, @r, @ph)";
-                    DatabaseHelper.ExecuteNonQuery(sql, parameters);
-                }
-                else
-                {
-                    // Обновляем данные существующего пользователя
-                    Dictionary<string, object> parameters = new Dictionary<string, object>();
-                    parameters.Add("@n", name);
-                    parameters.Add("@l", login);
-                    parameters.Add("@r", cmbRole.SelectedItem.ToString());
-                    parameters.Add("@ph", mtxtPhone.Text);
-                    parameters.Add("@id", userId);
-
-                    // Если ввели новый пароль - обновляем и его, иначе оставляем старый
-                    if (string.IsNullOrWhiteSpace(password) == false)
-                    {
-                        parameters.Add("@p", PasswordHelper.GetHash(password));
-                        string sqlWithPass = "UPDATE users SET full_name=@n, login=@l, role=@r, phone=@ph, password_hash=@p WHERE user_id=@id";
-                        DatabaseHelper.ExecuteNonQuery(sqlWithPass, parameters);
-                    }
-                    else
-                    {
-                        string sqlWithoutPass = "UPDATE users SET full_name=@n, login=@l, role=@r, phone=@ph WHERE user_id=@id";
-                        DatabaseHelper.ExecuteNonQuery(sqlWithoutPass, parameters);
-                    }
-                }
-
-                MessageHelper.ShowInfo("Данные успешно сохранены!");
-                this.DialogResult = DialogResult.OK;
-                this.Close();
-            }
-            catch (MySqlException ex)
-            {
-                // Обработка ошибки дубликата логина (в MySQL это код 1062)
-                if (ex.Number == 1062)
-                {
-                    MessageHelper.ShowError("Пользователь с таким логином уже существует!");
-                }
-                else
-                {
-                    MessageHelper.ShowError("Ошибка базы данных: " + ex.Message);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageHelper.ShowError("Неизвестная ошибка: " + ex.Message);
             }
         }
 

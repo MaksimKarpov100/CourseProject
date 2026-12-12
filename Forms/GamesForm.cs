@@ -21,19 +21,19 @@ namespace BoardGame_Store
             InitializeComponent();
             ApplyRolePermissions();
             SetupFilters();
+
+            // Растягиваем карточки при изменении размера окна
+            flpCatalog.SizeChanged += (s, ev) => {
+                foreach (Control c in flpCatalog.Controls)
+                {
+                    c.Width = flpCatalog.Width - 25;
+                }
+            };
         }
 
-        public GamesForm(bool isManagerMode)
-        {
-            InitializeComponent();
-            ApplyRolePermissions();
-            SetupFilters();
-        }
+        public GamesForm(bool isManagerMode) : this() { }
 
-        public void RefreshData()
-        {
-            LoadGames();
-        }
+        public void RefreshData() { LoadGames(); }
 
         private void SetupFilters()
         {
@@ -44,11 +44,13 @@ namespace BoardGame_Store
 
         private void ApplyRolePermissions()
         {
+            // Продавцу запрещаем редактировать и списывать
             if (CurrentUser.Role == "Продавец")
             {
                 btnAdd.Visible = false;
                 btnEdit.Visible = false;
                 btnDelete.Visible = false;
+                btnWriteOff.Visible = false;
             }
         }
 
@@ -74,13 +76,9 @@ namespace BoardGame_Store
                 cmbCategory.DisplayMember = "category_name";
                 cmbCategory.ValueMember = "category_id";
             }
-            catch (Exception ex)
-            {
-                MessageHelper.ShowError("Ошибка загрузки категорий: " + ex.Message);
-            }
+            catch (Exception ex) { MessageHelper.ShowError("Ошибка загрузки категорий: " + ex.Message); }
         }
 
-        // ГЛАВНЫЙ МЕТОД: Загрузка карточек по макету
         private void LoadGames()
         {
             if (isLoaded == false) return;
@@ -92,13 +90,13 @@ namespace BoardGame_Store
 
                 if (string.IsNullOrWhiteSpace(txtSearch.Text) == false && txtSearch.Text != "Поиск...")
                 {
-                    whereClause = whereClause + " AND g.title LIKE @search ";
+                    whereClause += " AND g.title LIKE @search ";
                     parameters.Add("@search", "%" + txtSearch.Text + "%");
                 }
 
                 if (cmbCategory.SelectedIndex > 0)
                 {
-                    whereClause = whereClause + " AND g.category_id = @cat ";
+                    whereClause += " AND g.category_id = @cat ";
                     parameters.Add("@cat", cmbCategory.SelectedValue);
                 }
 
@@ -113,7 +111,6 @@ namespace BoardGame_Store
                 if (cmbSort.SelectedIndex == 1) orderBy = " ORDER BY g.price ASC ";
                 else if (cmbSort.SelectedIndex == 2) orderBy = " ORDER BY g.stock_quantity ASC ";
 
-                // ВАЖНО: Добавлен g.description для макета
                 string sqlData = "SELECT g.game_id, g.title, g.description, g.price, g.stock_quantity, g.image_data " +
                                  "FROM board_games g " + whereClause + orderBy + " LIMIT @offset, @pageSize";
 
@@ -122,7 +119,7 @@ namespace BoardGame_Store
 
                 DataTable dt = DatabaseHelper.ExecuteQuery(sqlData, parameters);
 
-                flpCatalog.Controls.Clear(); // Очищаем старые карточки
+                flpCatalog.Controls.Clear();
                 selectedGameId = 0;
 
                 Image defaultImage = Properties.Resources.picture;
@@ -135,110 +132,120 @@ namespace BoardGame_Store
                     decimal price = Convert.ToDecimal(row["price"]);
                     int stock = Convert.ToInt32(row["stock_quantity"]);
 
-                    // ЛОГИКА СКИДКИ (Задание 05)
                     int discount = 0;
                     if (stock > 1000) discount = 20;
                     else if (stock > 500) discount = 15;
                     else if (stock > 200) discount = 10;
 
-                    // Грузим картинку
                     Image gameImage = defaultImage;
                     if (row["image_data"] != DBNull.Value)
                     {
                         byte[] imgBytes = (byte[])row["image_data"];
                         if (imgBytes.Length > 0)
                         {
-                            try
-                            {
-                                using (MemoryStream ms = new MemoryStream(imgBytes))
-                                {
-                                    gameImage = Image.FromStream(ms);
-                                }
-                            }
+                            try { using (MemoryStream ms = new MemoryStream(imgBytes)) { gameImage = Image.FromStream(ms); } }
                             catch { gameImage = defaultImage; }
                         }
                     }
 
-                    // --- СОЗДАНИЕ КАРТОЧКИ (как на макете) ---
                     Panel card = new Panel();
-                    card.Size = new Size(930, 140);
+                    card.Width = flpCatalog.Width - 25;
+                    card.Height = 140;
                     card.BorderStyle = BorderStyle.FixedSingle;
                     card.Margin = new Padding(5);
                     card.Cursor = Cursors.Hand;
                     card.Tag = gameId;
-                    card.Click += (s, ev) => SelectCard(card);
 
-                    // 1. КОЛОНКА: ФОТО
-                    Panel pnlPhoto = new Panel();
-                    pnlPhoto.Size = new Size(150, 120);
-                    pnlPhoto.Location = new Point(10, 10);
-                    pnlPhoto.BorderStyle = BorderStyle.FixedSingle;
+                    TableLayoutPanel tlp = new TableLayoutPanel();
+                    tlp.Dock = DockStyle.Fill;
+                    tlp.ColumnCount = 3;
+                    tlp.RowCount = 1;
+                    tlp.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150F));
+                    tlp.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+                    tlp.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150F));
+                    tlp.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single;
+                    card.Controls.Add(tlp);
+
                     PictureBox pb = new PictureBox();
                     pb.Dock = DockStyle.Fill;
                     pb.SizeMode = PictureBoxSizeMode.Zoom;
                     pb.Image = gameImage;
-                    pnlPhoto.Controls.Add(pb);
-                    card.Controls.Add(pnlPhoto);
+                    pb.Margin = new Padding(5);
+                    tlp.Controls.Add(pb, 0, 0);
 
-                    // 2. КОЛОНКА: ИНФОРМАЦИЯ
                     Panel pnlInfo = new Panel();
-                    pnlInfo.Size = new Size(550, 120);
-                    pnlInfo.Location = new Point(170, 10);
-                    pnlInfo.BorderStyle = BorderStyle.FixedSingle;
+                    pnlInfo.Dock = DockStyle.Fill;
+                    pnlInfo.Padding = new Padding(10, 5, 10, 5);
 
-                    Label lblTitle = new Label() { Text = title, Font = new Font("Tahoma", 12, FontStyle.Bold), AutoSize = true, Location = new Point(10, 10) };
-                    Label lblDesc = new Label() { Text = desc, Font = new Font("Tahoma", 10), AutoSize = true, Location = new Point(10, 40), MaximumSize = new Size(530, 0) };
-                    Label lblPrice = new Label() { Text = $"Цена: {price} руб.", Font = new Font("Tahoma", 11, FontStyle.Bold), AutoSize = true, Location = new Point(10, 90), ForeColor = Color.DarkBlue };
+                    Label lblTitle = new Label() { Text = title, Font = new Font("Tahoma", 12, FontStyle.Bold), Dock = DockStyle.Top, Height = 25 };
+                    Label lblDesc = new Label() { Text = desc, Font = new Font("Tahoma", 10), Dock = DockStyle.Fill };
+                    Label lblPrice = new Label() { Text = $"Цена: {price} руб.", Font = new Font("Tahoma", 11, FontStyle.Bold), ForeColor = Color.DarkBlue, Dock = DockStyle.Bottom, Height = 25 };
 
-                    pnlInfo.Controls.Add(lblTitle);
                     pnlInfo.Controls.Add(lblDesc);
                     pnlInfo.Controls.Add(lblPrice);
-                    card.Controls.Add(pnlInfo);
+                    pnlInfo.Controls.Add(lblTitle);
+                    tlp.Controls.Add(pnlInfo, 1, 0);
 
-                    // 3. КОЛОНКА: СКИДКА
                     Panel pnlDiscount = new Panel();
-                    pnlDiscount.Size = new Size(180, 120);
-                    pnlDiscount.Location = new Point(730, 10);
-                    pnlDiscount.BorderStyle = BorderStyle.FixedSingle;
+                    pnlDiscount.Dock = DockStyle.Fill;
+                    pnlDiscount.Padding = new Padding(5);
 
-                    Label lblDiscTitle = new Label() { Text = "Размер\nскидки", TextAlign = ContentAlignment.MiddleCenter, Dock = DockStyle.Top, Height = 40, Font = new Font("Tahoma", 10, FontStyle.Bold) };
-                    Label lblDiscValue = new Label()
-                    {
-                        Text = discount > 0 ? $"{discount}%" : "Нет",
-                        TextAlign = ContentAlignment.MiddleCenter,
-                        Dock = DockStyle.Fill,
-                        Font = new Font("Tahoma", 18, FontStyle.Bold),
-                        ForeColor = discount > 0 ? Color.Red : Color.Gray
-                    };
+                    Label lblDiscTitle = new Label() { Text = "Размер скидки", TextAlign = ContentAlignment.MiddleCenter, Dock = DockStyle.Top, Height = 35, Font = new Font("Tahoma", 10, FontStyle.Bold) };
+                    Label lblDiscValue = new Label() { Text = discount > 0 ? $"{discount}%" : "Нет", TextAlign = ContentAlignment.MiddleCenter, Dock = DockStyle.Fill, Font = new Font("Tahoma", 20, FontStyle.Bold), ForeColor = discount > 0 ? Color.Red : Color.Gray };
 
                     pnlDiscount.Controls.Add(lblDiscValue);
                     pnlDiscount.Controls.Add(lblDiscTitle);
-                    card.Controls.Add(pnlDiscount);
+                    tlp.Controls.Add(pnlDiscount, 2, 0);
 
                     flpCatalog.Controls.Add(card);
+
+                    // ВАЖНО: Подписываем все вложенные элементы на событие клика
+                    AddClickEvent(card, card);
                 }
 
                 lblCount.Text = "Количество записей: " + totalRecords;
                 lblPageInfo.Text = "Страница " + currentPage + " из " + totalPages;
             }
-            catch (Exception ex)
+            catch (Exception ex) { MessageHelper.ShowError("Ошибка: " + ex.Message); }
+        }
+
+        // Рекурсивно добавляет событие клика на все дочерние элементы
+        private void AddClickEvent(Control parent, Panel card)
+        {
+            parent.Click += (s, ev) => SelectCard(card);
+            foreach (Control child in parent.Controls)
             {
-                MessageHelper.ShowError("Ошибка загрузки данных: " + ex.Message);
+                AddClickEvent(child, card);
             }
         }
 
-        // Клик по карточке выделяет её
+        // Обработка выбора карточки (подсветка)
         private void SelectCard(Panel card)
         {
+            // Сбрасываем цвет у всех карточек
             foreach (Control c in flpCatalog.Controls)
             {
-                c.BackColor = Color.White;
+                if (c is Panel pnl) SetColorRecursive(pnl, Color.White);
             }
-            card.BackColor = Color.LightCyan;
+
+            // Подсвечиваем выбранную
+            SetColorRecursive(card, Color.LightCyan);
             selectedGameId = (int)card.Tag;
         }
 
-        // Обработчики фильтров и пагинации
+        // Меняем цвет фона у панелей (чтобы не закрашивать картинки и текст)
+        private void SetColorRecursive(Control ctrl, Color color)
+        {
+            if (ctrl is Panel || ctrl is TableLayoutPanel)
+            {
+                ctrl.BackColor = color;
+            }
+            foreach (Control child in ctrl.Controls)
+            {
+                SetColorRecursive(child, color);
+            }
+        }
+
         private void txtSearch_TextChanged(object sender, EventArgs e) { if (isLoaded) { currentPage = 1; LoadGames(); } }
         private void txtSearch_Enter(object sender, EventArgs e) { if (txtSearch.Text == "Поиск...") { txtSearch.Text = ""; txtSearch.ForeColor = Color.Black; } }
         private void txtSearch_Leave(object sender, EventArgs e) { if (string.IsNullOrWhiteSpace(txtSearch.Text)) { txtSearch.Text = "Поиск..."; txtSearch.ForeColor = Color.Gray; } }
@@ -250,19 +257,17 @@ namespace BoardGame_Store
         private void btnNext_Click(object sender, EventArgs e) { if (currentPage < totalPages) currentPage++; LoadGames(); }
         private void btnLast_Click(object sender, EventArgs e) { currentPage = totalPages; LoadGames(); }
 
-        // CRUD операции (остались прежними)
         private void btnAdd_Click(object sender, EventArgs e) { GameEditForm form = new GameEditForm(); form.ShowDialog(); LoadGames(); }
 
         private void btnEdit_Click(object sender, EventArgs e)
         {
-            if (selectedGameId == 0) { MessageHelper.ShowWarning("Выберите товар (кликните по карточке)!"); return; }
+            if (selectedGameId == 0) { MessageHelper.ShowWarning("Выберите товар (клик по карточке)!"); return; }
             GameEditForm form = new GameEditForm(selectedGameId); form.ShowDialog(); LoadGames();
         }
 
         private void btnDelete_Click(object sender, EventArgs e)
         {
-            if (selectedGameId == 0) { MessageHelper.ShowWarning("Выберите товар (кликните по карточке)!"); return; }
-
+            if (selectedGameId == 0) { MessageHelper.ShowWarning("Выберите товар (клик по карточке)!"); return; }
             if (MessageHelper.AskConfirm("Удалить выбранный товар?") == true)
             {
                 try
@@ -270,16 +275,22 @@ namespace BoardGame_Store
                     Dictionary<string, object> pItems = new Dictionary<string, object>();
                     pItems.Add("@id", selectedGameId);
                     DatabaseHelper.ExecuteNonQuery("DELETE FROM order_items WHERE game_id = @id", pItems);
-
-                    Dictionary<string, object> pGame = new Dictionary<string, object>();
-                    pGame.Add("@id", selectedGameId);
-                    DatabaseHelper.ExecuteNonQuery("DELETE FROM board_games WHERE game_id = @id", pGame);
-
+                    DatabaseHelper.ExecuteNonQuery("DELETE FROM board_games WHERE game_id = @id", pItems);
                     MessageHelper.ShowInfo("Товар удален!");
                     LoadGames();
                 }
                 catch (Exception ex) { MessageHelper.ShowError("Ошибка: " + ex.Message); }
             }
+        }
+
+        // Кнопка открытия формы списания
+        private void btnWriteOff_Click(object sender, EventArgs e)
+        {
+            WriteOffForm form = new WriteOffForm();
+            form.ShowDialog();
+
+            // Обновляем список после закрытия формы (остатки изменились)
+            LoadGames();
         }
     }
 }

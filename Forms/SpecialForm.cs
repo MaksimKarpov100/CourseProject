@@ -7,7 +7,8 @@ using System.Collections.Generic;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 using System.Drawing;
-using BoardGame_Store.Helpers; // Для BackupHelper
+using BoardGame_Store.Helpers;
+using MySql.Data.MySqlClient; // <-- ДОБАВЛЕНО ДЛЯ ПРЯМОГО ПОДКЛЮЧЕНИЯ
 
 namespace BoardGame_Store
 {
@@ -29,7 +30,6 @@ namespace BoardGame_Store
 
         private void SpecialForm_Load(object sender, EventArgs e)
         {
-            // Устанавливаем безопасную папку для бэкапов (Мои Документы)
             txtFolder.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "BoardGameStore_Backups");
             if (!Directory.Exists(txtFolder.Text)) Directory.CreateDirectory(txtFolder.Text);
             RefreshBackupsList();
@@ -55,7 +55,7 @@ namespace BoardGame_Store
             }
         }
 
-        // === ЭКСПОРТ В CSV (С КОДИРОВКОЙ ДЛЯ EXCEL) ===
+        // === ЭКСПОРТ В CSV ===
         private void btnExportSelected_Click(object sender, EventArgs e)
         {
             if (clbTables.CheckedItems.Count == 0)
@@ -97,7 +97,6 @@ namespace BoardGame_Store
                         sb.AppendLine();
                     }
 
-                    // UTF8Encoding(true) добавляет BOM, чтобы Excel корректно открыл кириллицу
                     File.WriteAllText(filePath, sb.ToString(), new UTF8Encoding(true));
                     count++;
                     Log("Экспорт: " + tableName);
@@ -112,7 +111,7 @@ namespace BoardGame_Store
             MessageHelper.ShowInfo("Успешно экспортировано таблиц: " + count);
         }
 
-        // === РЕАЛЬНЫЙ ИМПОРТ ИЗ CSV ===
+        // === РЕАЛЬНЫЙ ИМПОРТ ИЗ CSV (ИСПРАВЛЕННЫЙ) ===
         private void btnImportCSV_Click(object sender, EventArgs e)
         {
             OpenFileDialog ofd = new OpenFileDialog();
@@ -125,106 +124,123 @@ namespace BoardGame_Store
             int errors = 0;
             Cursor = Cursors.WaitCursor;
 
-            // 1. Сортируем файлы в правильном порядке (чтобы не нарушать внешние ключи)
-            string[] importOrder = { "statuses", "categories", "users", "customers", "board_games", "orders", "order_items" };
-
+            // 1. Сортируем файлы (добавили roles на первое место)
+            string[] importOrder = { "roles", "statuses", "categories", "users", "customers", "board_games", "orders", "order_items", "write_offs" };
             string[] sortedFiles = (string[])ofd.FileNames.Clone();
 
-            Array.Sort(sortedFiles, (f1, f2) =>
-            {
-                string t1 = GetTableNameFromFile(f1);
-                string t2 = GetTableNameFromFile(f2);
-
-                int index1 = Array.IndexOf(importOrder, t1);
-                int index2 = Array.IndexOf(importOrder, t2);
-
+            Array.Sort(sortedFiles, (f1, f2) => {
+                int index1 = Array.IndexOf(importOrder, GetTableNameFromFile(f1));
+                int index2 = Array.IndexOf(importOrder, GetTableNameFromFile(f2));
                 if (index1 == -1) index1 = 999;
                 if (index2 == -1) index2 = 999;
-
                 return index1.CompareTo(index2);
             });
 
-            // 2. Импортируем в отсортированном порядке
-            foreach (string filePath in sortedFiles)
+            // 2. Открываем ОДНО соединение для всего импорта
+            using (MySqlConnection conn = new MySqlConnection(DbConfig.BuildConnectionString()))
             {
-                try
+                conn.Open();
+                // ОТКЛЮЧАЕМ ПРОВЕРКУ ВНЕШНИХ КЛЮЧЕЙ (чтобы база не ругалась на порядок)
+                using (MySqlCommand cmd = new MySqlCommand("SET FOREIGN_KEY_CHECKS=0;", conn)) { cmd.ExecuteNonQuery(); }
+
+                foreach (string filePath in sortedFiles)
                 {
-                    string fileName = Path.GetFileNameWithoutExtension(filePath);
-                    string tableName = GetTableNameFromFile(filePath);
-
-                    if (string.IsNullOrEmpty(tableName))
+                    try
                     {
-                        Log("Пропущен файл (неизвестная таблица): " + fileName);
-                        continue;
-                    }
+                        string fileName = Path.GetFileNameWithoutExtension(filePath);
+                        string tableName = GetTableNameFromFile(filePath);
 
-                    string[] lines = File.ReadAllLines(filePath, Encoding.UTF8);
-                    if (lines.Length < 2) continue;
+                        if (string.IsNullOrEmpty(tableName)) continue;
 
-                    string[] headers = lines[0].Split(';');
+                        string[] lines = File.ReadAllLines(filePath, Encoding.UTF8);
+                        if (lines.Length < 2) continue;
 
-                    for (int i = 1; i < lines.Length; i++)
-                    {
-                        string[] values = lines[i].Split(';');
-                        if (values.Length != headers.Length) continue;
+                        string[] headers = lines[0].Split(';');
 
-                        Dictionary<string, object> parameters = new Dictionary<string, object>();
-                        string cols = "";
-                        string paramStr = "";
-
-                        for (int j = 0; j < headers.Length; j++)
+                        for (int i = 1; i < lines.Length; i++)
                         {
-                            string pName = "@p" + j;
-                            string val = values[j].Trim();
-                            object paramValue = val;
+                            string[] values = lines[i].Split(';');
+                            if (values.Length != headers.Length) continue;
 
-                            if (string.IsNullOrEmpty(val))
+                            StringBuilder cols = new StringBuilder();
+                            StringBuilder paramStr = new StringBuilder();
+                            List<MySqlParameter> parameters = new List<MySqlParameter>();
+
+                            for (int j = 0; j < headers.Length; j++)
                             {
-                                paramValue = DBNull.Value;
-                            }
-                            else if (val.Contains(" ") && val.Contains(":"))
-                            {
-                                string[] formats = { "dd.MM.yyyy HH:mm:ss", "dd.MM.yyyy HH:mm", "yyyy-MM-dd HH:mm:ss" };
-                                if (DateTime.TryParseExact(val, formats, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime dt))
+                                // Очищаем заголовок от BOM и кавычек
+                                string header = headers[j].Trim('\uFEFF', '"').Trim();
+                                string val = values[j].Trim('"');
+
+                                // ОСОБАЯ ЛОГИКА ДЛЯ 3НФ: Подмена текстовой роли на role_id
+                                if (tableName.ToLower() == "users" && header == "role")
                                 {
-                                    paramValue = dt.ToString("yyyy-MM-dd HH:mm:ss");
+                                    header = "role_id";
+                                    using (MySqlCommand roleCmd = new MySqlCommand("SELECT role_id FROM roles WHERE role_name = @rn", conn))
+                                    {
+                                        roleCmd.Parameters.AddWithValue("@rn", val);
+                                        object result = roleCmd.ExecuteScalar();
+                                        val = result != null ? result.ToString() : "3"; // 3 = Продавец (по умолчанию)
+                                    }
                                 }
+
+                                string pName = "@p" + j;
+                                object paramValue = val;
+
+                                if (string.IsNullOrEmpty(val))
+                                {
+                                    paramValue = DBNull.Value;
+                                }
+                                else if (val.Contains(" ") && val.Contains(":"))
+                                {
+                                    string[] formats = { "dd.MM.yyyy HH:mm:ss", "dd.MM.yyyy HH:mm", "yyyy-MM-dd HH:mm:ss" };
+                                    if (DateTime.TryParseExact(val, formats, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime dt))
+                                    {
+                                        paramValue = dt.ToString("yyyy-MM-dd HH:mm:ss");
+                                    }
+                                }
+                                else if (decimal.TryParse(val, out decimal dec))
+                                {
+                                    paramValue = dec;
+                                }
+
+                                parameters.Add(new MySqlParameter(pName, paramValue));
+                                cols.Append($"`{header}`");
+                                paramStr.Append(pName);
+
+                                if (j < headers.Length - 1) { cols.Append(", "); paramStr.Append(", "); }
                             }
-                            else if (decimal.TryParse(val, out decimal dec))
+
+                            string sql = $"REPLACE INTO `{tableName}` ({cols}) VALUES ({paramStr})";
+                            using (MySqlCommand insertCmd = new MySqlCommand(sql, conn))
                             {
-                                paramValue = dec;
+                                insertCmd.Parameters.AddRange(parameters.ToArray());
+                                insertCmd.ExecuteNonQuery();
                             }
-
-                            parameters.Add(pName, paramValue);
-                            cols += "`" + headers[j] + "`";
-                            paramStr += pName;
-
-                            if (j < headers.Length - 1) { cols += ", "; paramStr += ", "; }
+                            imported++;
                         }
-
-                        // REPLACE INTO перезаписывает, если запись уже есть
-                        string sql = $"REPLACE INTO `{tableName}` ({cols}) VALUES ({paramStr})";
-                        DatabaseHelper.ExecuteNonQuery(sql, parameters);
-                        imported++;
+                        Log("Импорт: " + fileName);
                     }
-                    Log("Импорт: " + fileName);
+                    catch (Exception ex)
+                    {
+                        errors++;
+                        Log("Ошибка импорта " + Path.GetFileName(filePath) + ": " + ex.Message);
+                    }
                 }
-                catch (Exception ex)
-                {
-                    errors++;
-                    Log("Ошибка импорта " + Path.GetFileName(filePath) + ": " + ex.Message);
-                }
+
+                // ВКЛЮЧАЕМ ПРОВЕРКУ ВНЕШНИХ КЛЮЧЕЙ ОБРАТНО
+                using (MySqlCommand cmd = new MySqlCommand("SET FOREIGN_KEY_CHECKS=1;", conn)) { cmd.ExecuteNonQuery(); }
             }
 
             Cursor = Cursors.Default;
             MessageHelper.ShowInfo($"Импорт завершен!\nДобавлено/обновлено строк: {imported}\nОшибок: {errors}");
         }
 
-        // Вспомогательный метод для определения имени таблицы по имени файла
         private string GetTableNameFromFile(string filePath)
         {
             string fileName = Path.GetFileNameWithoutExtension(filePath);
-            string[] knownTables = { "board_games", "order_items", "orders", "users", "statuses", "categories", "customers" };
+            // Добавили roles и write_offs
+            string[] knownTables = { "board_games", "order_items", "orders", "users", "statuses", "categories", "customers", "roles", "write_offs" };
 
             foreach (string table in knownTables)
             {
@@ -266,7 +282,7 @@ namespace BoardGame_Store
             }
         }
 
-        // === ВОССТАНОВЛЕНИЕ БД (С ЗАЩИТОЙ ОТ GTID) ===
+        // === ВОССТАНОВЛЕНИЕ БД ===
         private void btnRestore_Click(object sender, EventArgs e)
         {
             if (dgvBackups.CurrentRow == null)
