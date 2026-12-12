@@ -14,20 +14,19 @@ namespace BoardGame_Store
             InitializeComponent();
             lblUserInfo.Text = CurrentUser.FullName + " (" + CurrentUser.Role + ")";
 
-            tabMain.SelectedTab = tabOrders;
-
-            if (ordersForm == null || ordersForm.IsDisposed)
-            {
-                ordersForm = new OrdersListForm();
-                LoadFormInTab(ordersForm, tabOrders);
-            }
+            // Скрываем вкладки без прав
+            if (!CurrentUser.HasPermission("Orders", "view")) tabMain.TabPages.Remove(tabOrders);
+            if (!CurrentUser.HasPermission("Games", "view")) tabMain.TabPages.Remove(tabGames);
+            if (!CurrentUser.HasPermission("Catalogs", "view")) tabMain.TabPages.Remove(tabCustomers); // tabCustomers в дизайнере
         }
 
         private void MainFormSeller_Load(object sender, EventArgs e)
         {
-            tabMain.SelectedTab = tabOrders;
+            // Безопасный выбор вкладки
+            if (tabMain.TabPages.Contains(tabOrders)) tabMain.SelectedTab = tabOrders;
+            else if (tabMain.TabPages.Count > 0) tabMain.SelectedTab = tabMain.TabPages[0];
 
-            if (ordersForm == null || ordersForm.IsDisposed)
+            if (tabMain.SelectedTab == tabOrders && (ordersForm == null || ordersForm.IsDisposed))
             {
                 ordersForm = new OrdersListForm();
                 LoadFormInTab(ordersForm, tabOrders);
@@ -55,10 +54,7 @@ namespace BoardGame_Store
                         ordersForm = new OrdersListForm();
                         LoadFormInTab(ordersForm, tabOrders);
                     }
-                    else
-                    {
-                        ordersForm.RefreshData();
-                    }
+                    else ordersForm.RefreshData();
                 }
                 else if (tabMain.SelectedTab == tabGames)
                 {
@@ -67,10 +63,7 @@ namespace BoardGame_Store
                         gamesForm = new GamesForm(false);
                         LoadFormInTab(gamesForm, tabGames);
                     }
-                    else
-                    {
-                        gamesForm.RefreshData();
-                    }
+                    else gamesForm.RefreshData();
                 }
                 else if (tabMain.SelectedTab == tabCustomers)
                 {
@@ -79,10 +72,7 @@ namespace BoardGame_Store
                         catalogsForm = new CatalogsForm(1);
                         LoadFormInTab(catalogsForm, tabCustomers);
                     }
-                    else
-                    {
-                        catalogsForm.RefreshData();
-                    }
+                    else catalogsForm.RefreshData();
                 }
             }
             catch (Exception ex)

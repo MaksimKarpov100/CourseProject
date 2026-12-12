@@ -8,16 +8,14 @@ namespace BoardGame_Store
 {
     public partial class MainFormAdmin : Form
     {
-        private OrdersListForm ordersForm;
-        private GamesForm gamesForm;
         private UsersForm usersForm;
         private CatalogsForm catalogsForm;
-        private DiscountsForm discountsForm;
         private SpecialForm specialForm;
+        private PermissionsForm permissionsForm; // Новая форма
 
         private Timer inactivityTimer;
         private int inactivitySeconds = 0;
-        private int TimeoutLimit = 30; // По умолчанию 30 секунд
+        private int TimeoutLimit = 30;
         private bool isLoggingOut = false;
 
         public MainFormAdmin()
@@ -25,15 +23,31 @@ namespace BoardGame_Store
             InitializeComponent();
 
             lblUserInfo.Text = CurrentUser.FullName + " (" + CurrentUser.Role + ")";
-            tabMain.SelectedTab = tabOrders;
 
-            // Читаем настройку времени бездействия (если она есть в настройках проекта)
+            // Читаем настройку времени бездействия
             try { TimeoutLimit = Properties.Settings.Default.IdleTimeoutSeconds; } catch { TimeoutLimit = 30; }
 
-            if (ordersForm == null || ordersForm.IsDisposed)
+            // 1. Убираем лишние вкладки у Админа
+            tabMain.TabPages.Remove(tabOrders);
+            tabMain.TabPages.Remove(tabGames);
+            tabMain.TabPages.Remove(tabDiscounts);
+
+            // 2. Добавляем вкладку "Права доступа"
+            TabPage tabPerms = new TabPage("🔐 Права доступа");
+            permissionsForm = new PermissionsForm();
+            permissionsForm.TopLevel = false;
+            permissionsForm.FormBorderStyle = FormBorderStyle.None;
+            permissionsForm.Dock = DockStyle.Fill;
+            tabPerms.Controls.Add(permissionsForm);
+            permissionsForm.Show();
+            tabMain.TabPages.Add(tabPerms);
+
+            // 3. Открываем по умолчанию Пользователей
+            tabMain.SelectedTab = tabUsers;
+            if (usersForm == null || usersForm.IsDisposed)
             {
-                ordersForm = new OrdersListForm();
-                LoadFormInTab(ordersForm, tabOrders);
+                usersForm = new UsersForm();
+                LoadFormInTab(usersForm, tabUsers);
             }
 
             SetupInactivityTimer();
@@ -61,11 +75,10 @@ namespace BoardGame_Store
         private void SetupInactivityTimer()
         {
             inactivityTimer = new Timer();
-            inactivityTimer.Interval = 1000; // Тик каждую секунду
+            inactivityTimer.Interval = 1000;
             inactivityTimer.Tick += InactivityTimer_Tick;
             inactivityTimer.Start();
 
-            // Сбрасываем таймер при любой активности
             this.MouseMove += ResetInactivity;
             this.KeyDown += ResetInactivity;
             this.MouseClick += ResetInactivity;
@@ -86,11 +99,10 @@ namespace BoardGame_Store
                 isLoggingOut = true;
                 this.Hide();
 
-                // Возвращаемся на форму авторизации
                 LoginForm login = new LoginForm();
                 login.ShowDialog();
 
-                this.Close(); // Закрываем главную форму после возврата на логин
+                this.Close();
             }
         }
 
@@ -132,17 +144,7 @@ namespace BoardGame_Store
         {
             try
             {
-                if (tabMain.SelectedTab == tabOrders)
-                {
-                    if (ordersForm == null || ordersForm.IsDisposed) { ordersForm = new OrdersListForm(); LoadFormInTab(ordersForm, tabOrders); }
-                    else { ordersForm.RefreshData(); }
-                }
-                else if (tabMain.SelectedTab == tabGames)
-                {
-                    if (gamesForm == null || gamesForm.IsDisposed) { gamesForm = new GamesForm(false); LoadFormInTab(gamesForm, tabGames); }
-                    else { gamesForm.RefreshData(); }
-                }
-                else if (tabMain.SelectedTab == tabUsers)
+                if (tabMain.SelectedTab == tabUsers)
                 {
                     if (usersForm == null || usersForm.IsDisposed) { usersForm = new UsersForm(); LoadFormInTab(usersForm, tabUsers); }
                     else { usersForm.RefreshData(); }
@@ -151,10 +153,6 @@ namespace BoardGame_Store
                 {
                     if (catalogsForm == null || catalogsForm.IsDisposed) { catalogsForm = new CatalogsForm(0); LoadFormInTab(catalogsForm, tabCatalogs); }
                     else { catalogsForm.RefreshData(); }
-                }
-                else if (tabMain.SelectedTab == tabDiscounts)
-                {
-                    if (discountsForm == null || discountsForm.IsDisposed) { discountsForm = new DiscountsForm(); LoadFormInTab(discountsForm, tabDiscounts); }
                 }
                 else if (tabMain.SelectedTab == tabSpecial)
                 {

@@ -3,6 +3,7 @@ using System.Windows.Forms;
 using MySql.Data.MySqlClient;
 using System.Drawing;
 using System.Data;
+using System.Collections.Generic;
 
 namespace BoardGame_Store
 {
@@ -17,17 +18,13 @@ namespace BoardGame_Store
         public LoginForm()
         {
             InitializeComponent();
-
-            // Настройка таймера блокировки
             blockTimer.Interval = 1000;
-            blockTimer.Tick += BlockTimer_Tick; // Ошибка CS0103 была здесь
-
+            blockTimer.Tick += BlockTimer_Tick;
             LoadCaptcha();
             UpdateLoginButtonState();
             LoadUsers();
         }
 
-        // Загрузка пользователей в ComboBox
         private void LoadUsers()
         {
             try
@@ -40,12 +37,11 @@ namespace BoardGame_Store
                 foreach (DataRow row in dt.Rows)
                 {
                     string dbLogin = row["login"].ToString();
-                    if (dbLogin == "admin") continue; // Пропускаем, если он есть в БД
+                    if (dbLogin == "admin") continue;
                     cmbLogin.Items.Add(new ComboBoxItem(row["full_name"].ToString(), dbLogin));
                 }
 
-                if (cmbLogin.Items.Count > 0)
-                    cmbLogin.SelectedIndex = 0;
+                if (cmbLogin.Items.Count > 0) cmbLogin.SelectedIndex = 0;
             }
             catch
             {
@@ -55,25 +51,47 @@ namespace BoardGame_Store
             }
         }
 
+        private void LoadPermissions()
+        {
+            if (CurrentUser.Role == "Администратор") return;
+
+            try
+            {
+                CurrentUser.Permissions.Clear();
+                string sql = @"SELECT rp.form_name, rp.can_view, rp.can_add, rp.can_edit, rp.can_delete 
+                               FROM role_permissions rp 
+                               JOIN users u ON u.role_id = rp.role_id 
+                               WHERE u.user_id = @uid";
+
+                var p = new Dictionary<string, object> { { "@uid", CurrentUser.UserId } };
+                DataTable dt = DatabaseHelper.ExecuteQuery(sql, p);
+
+                foreach (DataRow row in dt.Rows)
+                {
+                    string form = row["form_name"].ToString();
+                    var actions = new Dictionary<string, bool>
+                    {
+                        { "view", Convert.ToBoolean(row["can_view"]) },
+                        { "add", Convert.ToBoolean(row["can_add"]) },
+                        { "edit", Convert.ToBoolean(row["can_edit"]) },
+                        { "delete", Convert.ToBoolean(row["can_delete"]) }
+                    };
+                    CurrentUser.Permissions[form] = actions;
+                }
+            }
+            catch { }
+        }
+
         private void UpdateLoginButtonState()
         {
             bool isLoginFilled = cmbLogin.SelectedIndex >= 0;
             bool isPasswordFilled = txtPassword.Text.Trim() != "";
             bool isCaptchaFilled = true;
 
-            if (pbCaptcha.Visible == true)
-                isCaptchaFilled = txtCaptcha.Text.Trim() != "";
+            if (pbCaptcha.Visible) isCaptchaFilled = txtCaptcha.Text.Trim() != "";
 
-            if (isLoginFilled && isPasswordFilled && isCaptchaFilled)
-            {
-                btnLogin.Enabled = true;
-                btnLogin.BackColor = Color.FromArgb(211, 47, 47);
-            }
-            else
-            {
-                btnLogin.Enabled = false;
-                btnLogin.BackColor = Color.Gray;
-            }
+            btnLogin.Enabled = isLoginFilled && isPasswordFilled && isCaptchaFilled;
+            btnLogin.BackColor = btnLogin.Enabled ? Color.FromArgb(211, 47, 47) : Color.Gray;
         }
 
         private void LoadCaptcha()
@@ -90,8 +108,7 @@ namespace BoardGame_Store
 
         private void btnShowPassword_Click(object sender, EventArgs e)
         {
-            if (txtPassword.PasswordChar == '●') txtPassword.PasswordChar = '\0';
-            else txtPassword.PasswordChar = '●';
+            txtPassword.PasswordChar = txtPassword.PasswordChar == '●' ? '\0' : '●';
         }
 
         private void btnSettings_Click(object sender, EventArgs e)
@@ -113,26 +130,20 @@ namespace BoardGame_Store
         private void btnLogin_Click(object sender, EventArgs e)
         {
             if (blockSeconds > 0) return;
-
             if (cmbLogin.SelectedItem == null) return;
+
             ComboBoxItem selectedUser = (ComboBoxItem)cmbLogin.SelectedItem;
             string login = selectedUser.Value;
             string password = txtPassword.Text;
             string captcha = txtCaptcha.Text.Trim();
 
-            // Если капча видима, проверяем её в первую очередь
-            if (pbCaptcha.Visible == true)
+            if (pbCaptcha.Visible && !captchaGen.Validate(captcha))
             {
-                if (captchaGen.Validate(captcha) == false)
-                {
-                    lblError.Text = "Неверная капча!";
-                    lblError.Visible = true;
-
-                    // Блокировка на 10 секунд при неверной капче (по заданию)
-                    StartBlock();
-                    LoadCaptcha();
-                    return;
-                }
+                lblError.Text = "Неверная капча!";
+                lblError.Visible = true;
+                StartBlock();
+                LoadCaptcha();
+                return;
             }
 
             bool isValid = false;
@@ -156,7 +167,6 @@ namespace BoardGame_Store
                                        FROM users u 
                                        JOIN roles r ON u.role_id = r.role_id 
                                        WHERE u.login=@l AND u.password_hash=@p";
-
                         MySqlCommand cmd = new MySqlCommand(sql, conn);
                         cmd.Parameters.AddWithValue("@l", login);
                         cmd.Parameters.AddWithValue("@p", hash);
@@ -168,20 +178,22 @@ namespace BoardGame_Store
                                 isValid = true;
                                 CurrentUser.UserId = Convert.ToInt32(r["user_id"]);
                                 CurrentUser.FullName = r["full_name"].ToString();
-                                CurrentUser.Role = r["role_name"].ToString(); 
+                                CurrentUser.Role = r["role_name"].ToString();
                             }
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Ошибка базы данных: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Ошибка БД: " + ex.Message);
                     return;
                 }
             }
 
-            if (isValid == true)
+            if (isValid)
             {
+                LoadPermissions(); // Загружаем права перед входом!
+
                 this.Hide();
                 if (CurrentUser.Role == "Администратор") new MainFormAdmin().ShowDialog();
                 else if (CurrentUser.Role == "Товаровед") new MainFormManager().ShowDialog();
@@ -202,7 +214,6 @@ namespace BoardGame_Store
             else
             {
                 failedAttempts++;
-
                 lblError.Text = "Вы ввели неверный логин или пароль. Пожалуйста, проверьте ещё раз введенные данные";
                 lblError.Visible = true;
 
@@ -214,7 +225,6 @@ namespace BoardGame_Store
                     lblCaptchaHint.Visible = true;
                     LoadCaptcha();
                 }
-
                 txtPassword.Clear();
                 UpdateLoginButtonState();
             }
@@ -247,14 +257,12 @@ namespace BoardGame_Store
             }
         }
 
-        // Этот метод тоже потерялся и вызывал ошибку
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
             if (!_isExitConfirmed) e.Cancel = true;
         }
     }
 
-    // Вспомогательный класс для ComboBox
     public class ComboBoxItem
     {
         public string Text { get; set; }

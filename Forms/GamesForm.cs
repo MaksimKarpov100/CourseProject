@@ -21,13 +21,8 @@ namespace BoardGame_Store
             InitializeComponent();
             ApplyRolePermissions();
             SetupFilters();
-
-            // Растягиваем карточки при изменении размера окна
             flpCatalog.SizeChanged += (s, ev) => {
-                foreach (Control c in flpCatalog.Controls)
-                {
-                    c.Width = flpCatalog.Width - 25;
-                }
+                foreach (Control c in flpCatalog.Controls) c.Width = flpCatalog.Width - 25;
             };
         }
 
@@ -44,14 +39,11 @@ namespace BoardGame_Store
 
         private void ApplyRolePermissions()
         {
-            // Продавцу запрещаем редактировать и списывать
-            if (CurrentUser.Role == "Продавец")
-            {
-                btnAdd.Visible = false;
-                btnEdit.Visible = false;
-                btnDelete.Visible = false;
-                btnWriteOff.Visible = false;
-            }
+            // Берем права из БД
+            btnAdd.Visible = CurrentUser.HasPermission("Games", "add");
+            btnEdit.Visible = CurrentUser.HasPermission("Games", "edit");
+            btnDelete.Visible = CurrentUser.HasPermission("Games", "delete");
+            btnWriteOff.Visible = CurrentUser.HasPermission("Games", "edit");
         }
 
         private void GamesForm_Load(object sender, EventArgs e)
@@ -66,12 +58,10 @@ namespace BoardGame_Store
             {
                 string sql = "SELECT category_id, category_name FROM categories ORDER BY category_name";
                 DataTable dt = DatabaseHelper.ExecuteQuery(sql);
-
                 DataRow row = dt.NewRow();
                 row["category_id"] = 0;
                 row["category_name"] = "Все категории";
                 dt.Rows.InsertAt(row, 0);
-
                 cmbCategory.DataSource = dt;
                 cmbCategory.DisplayMember = "category_name";
                 cmbCategory.ValueMember = "category_id";
@@ -121,7 +111,6 @@ namespace BoardGame_Store
 
                 flpCatalog.Controls.Clear();
                 selectedGameId = 0;
-
                 Image defaultImage = Properties.Resources.picture;
 
                 foreach (DataRow row in dt.Rows)
@@ -198,8 +187,6 @@ namespace BoardGame_Store
                     tlp.Controls.Add(pnlDiscount, 2, 0);
 
                     flpCatalog.Controls.Add(card);
-
-                    // ВАЖНО: Подписываем все вложенные элементы на событие клика
                     AddClickEvent(card, card);
                 }
 
@@ -209,41 +196,25 @@ namespace BoardGame_Store
             catch (Exception ex) { MessageHelper.ShowError("Ошибка: " + ex.Message); }
         }
 
-        // Рекурсивно добавляет событие клика на все дочерние элементы
         private void AddClickEvent(Control parent, Panel card)
         {
             parent.Click += (s, ev) => SelectCard(card);
-            foreach (Control child in parent.Controls)
-            {
-                AddClickEvent(child, card);
-            }
+            foreach (Control child in parent.Controls) AddClickEvent(child, card);
         }
 
-        // Обработка выбора карточки (подсветка)
         private void SelectCard(Panel card)
         {
-            // Сбрасываем цвет у всех карточек
             foreach (Control c in flpCatalog.Controls)
-            {
                 if (c is Panel pnl) SetColorRecursive(pnl, Color.White);
-            }
 
-            // Подсвечиваем выбранную
             SetColorRecursive(card, Color.LightCyan);
             selectedGameId = (int)card.Tag;
         }
 
-        // Меняем цвет фона у панелей (чтобы не закрашивать картинки и текст)
         private void SetColorRecursive(Control ctrl, Color color)
         {
-            if (ctrl is Panel || ctrl is TableLayoutPanel)
-            {
-                ctrl.BackColor = color;
-            }
-            foreach (Control child in ctrl.Controls)
-            {
-                SetColorRecursive(child, color);
-            }
+            if (ctrl is Panel || ctrl is TableLayoutPanel) ctrl.BackColor = color;
+            foreach (Control child in ctrl.Controls) SetColorRecursive(child, color);
         }
 
         private void txtSearch_TextChanged(object sender, EventArgs e) { if (isLoaded) { currentPage = 1; LoadGames(); } }
@@ -258,16 +229,11 @@ namespace BoardGame_Store
         private void btnLast_Click(object sender, EventArgs e) { currentPage = totalPages; LoadGames(); }
 
         private void btnAdd_Click(object sender, EventArgs e) { GameEditForm form = new GameEditForm(); form.ShowDialog(); LoadGames(); }
-
-        private void btnEdit_Click(object sender, EventArgs e)
-        {
-            if (selectedGameId == 0) { MessageHelper.ShowWarning("Выберите товар (клик по карточке)!"); return; }
-            GameEditForm form = new GameEditForm(selectedGameId); form.ShowDialog(); LoadGames();
-        }
+        private void btnEdit_Click(object sender, EventArgs e) { if (selectedGameId == 0) { MessageHelper.ShowWarning("Выберите товар!"); return; } GameEditForm form = new GameEditForm(selectedGameId); form.ShowDialog(); LoadGames(); }
 
         private void btnDelete_Click(object sender, EventArgs e)
         {
-            if (selectedGameId == 0) { MessageHelper.ShowWarning("Выберите товар (клик по карточке)!"); return; }
+            if (selectedGameId == 0) { MessageHelper.ShowWarning("Выберите товар!"); return; }
             if (MessageHelper.AskConfirm("Удалить выбранный товар?") == true)
             {
                 try
@@ -283,13 +249,10 @@ namespace BoardGame_Store
             }
         }
 
-        // Кнопка открытия формы списания
         private void btnWriteOff_Click(object sender, EventArgs e)
         {
             WriteOffForm form = new WriteOffForm();
             form.ShowDialog();
-
-            // Обновляем список после закрытия формы (остатки изменились)
             LoadGames();
         }
     }

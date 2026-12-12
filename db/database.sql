@@ -11,6 +11,28 @@ CREATE TABLE roles (
 INSERT INTO roles (role_name) VALUES 
 ('Администратор'), ('Товаровед'), ('Продавец');
 
+CREATE TABLE IF NOT EXISTS role_permissions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    role_id INT NOT NULL,
+    form_name VARCHAR(50) NOT NULL, 
+    can_view BOOLEAN DEFAULT FALSE,
+    can_add BOOLEAN DEFAULT FALSE,
+    can_edit BOOLEAN DEFAULT FALSE,
+    can_delete BOOLEAN DEFAULT FALSE,
+    UNIQUE KEY unique_role_form (role_id, form_name),
+    FOREIGN KEY (role_id) REFERENCES roles(role_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Даем базовые права Товароведу (ID=2) и Продавцу (ID=3)
+INSERT IGNORE INTO role_permissions (role_id, form_name, can_view, can_add, can_edit, can_delete) VALUES 
+(2, 'Games', 1, 1, 1, 0),       
+(2, 'Orders', 1, 0, 1, 0),      
+(2, 'Catalogs', 1, 1, 1, 0),    
+(2, 'Special', 1, 0, 0, 0),     
+(3, 'Orders', 1, 1, 1, 0),      
+(3, 'Games', 1, 0, 0, 0),       
+(3, 'Catalogs', 1, 1, 0, 0);    
+
 -- 2. Пользователи (теперь ссылаются на роль через role_id)
 CREATE TABLE users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
