@@ -259,7 +259,10 @@ namespace BoardGame_Store
 
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (!_isExitConfirmed) e.Cancel = true;
+            if (e.CloseReason == CloseReason.ApplicationExitCall)
+                return;
+            if (!_isExitConfirmed)
+                e.Cancel = true;
         }
     }
 

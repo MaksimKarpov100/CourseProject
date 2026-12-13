@@ -83,9 +83,9 @@ namespace BoardGame_Store
 
         private void btnExit_Click(object sender, EventArgs e)
         {
-            if (MessageHelper.AskConfirm("Выйти из учетной записи?") == true)
+            if (MessageHelper.AskConfirm("Вы уверены, что хотите выйти из программы?") == true)
             {
-                this.Close();
+                Application.Exit();
             }
         }
     }

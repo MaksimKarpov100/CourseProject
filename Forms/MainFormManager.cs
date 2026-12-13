@@ -88,12 +88,11 @@ namespace BoardGame_Store
                 MessageHelper.ShowError("Ошибка при переключении вкладки: " + ex.Message);
             }
         }
-
         private void btnExit_Click(object sender, EventArgs e)
         {
-            if (MessageHelper.AskConfirm("Вы уверены, что хотите выйти из системы?") == true)
+            if (MessageHelper.AskConfirm("Вы уверены, что хотите выйти из программы?") == true)
             {
-                this.Close();
+                Application.Exit(); 
             }
         }
     }
