@@ -14,15 +14,13 @@ namespace BoardGame_Store
             InitializeComponent();
             lblUserInfo.Text = CurrentUser.FullName + " (" + CurrentUser.Role + ")";
 
-            // Скрываем вкладки без прав
             if (!CurrentUser.HasPermission("Orders", "view")) tabMain.TabPages.Remove(tabOrders);
             if (!CurrentUser.HasPermission("Games", "view")) tabMain.TabPages.Remove(tabGames);
-            if (!CurrentUser.HasPermission("Catalogs", "view")) tabMain.TabPages.Remove(tabCustomers); // tabCustomers в дизайнере
+            if (!CurrentUser.HasPermission("Catalogs", "view")) tabMain.TabPages.Remove(tabCustomers);
         }
 
         private void MainFormSeller_Load(object sender, EventArgs e)
         {
-            // Безопасный выбор вкладки
             if (tabMain.TabPages.Contains(tabOrders)) tabMain.SelectedTab = tabOrders;
             else if (tabMain.TabPages.Count > 0) tabMain.SelectedTab = tabMain.TabPages[0];
 
@@ -83,9 +81,9 @@ namespace BoardGame_Store
 
         private void btnExit_Click(object sender, EventArgs e)
         {
-            if (MessageHelper.AskConfirm("Вы уверены, что хотите выйти из программы?") == true)
+            if (MessageHelper.AskConfirm("Выйти из учетной записи?") == true)
             {
-                Application.Exit();
+                this.Close(); // Возврат на форму авторизации
             }
         }
     }

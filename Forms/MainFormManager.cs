@@ -14,7 +14,6 @@ namespace BoardGame_Store
             InitializeComponent();
             lblUserInfo.Text = CurrentUser.FullName + " (" + CurrentUser.Role + ")";
 
-            // Скрываем вкладки без прав
             if (!CurrentUser.HasPermission("Games", "view")) tabMain.TabPages.Remove(tabGames);
             if (!CurrentUser.HasPermission("Orders", "view")) tabMain.TabPages.Remove(tabOrders);
             if (!CurrentUser.HasPermission("Catalogs", "view")) tabMain.TabPages.Remove(tabCatalogs);
@@ -22,7 +21,6 @@ namespace BoardGame_Store
 
         private void MainFormManager_Load(object sender, EventArgs e)
         {
-            // Безопасный выбор вкладки по умолчанию
             if (tabMain.TabPages.Contains(tabGames)) tabMain.SelectedTab = tabGames;
             else if (tabMain.TabPages.Count > 0) tabMain.SelectedTab = tabMain.TabPages[0];
 
@@ -44,10 +42,7 @@ namespace BoardGame_Store
 
             foreach (Control c in form.Controls)
             {
-                if (c.Name == "btnBack")
-                {
-                    c.Visible = false;
-                }
+                if (c.Name == "btnBack") c.Visible = false;
             }
         }
 
@@ -88,11 +83,12 @@ namespace BoardGame_Store
                 MessageHelper.ShowError("Ошибка при переключении вкладки: " + ex.Message);
             }
         }
+
         private void btnExit_Click(object sender, EventArgs e)
         {
-            if (MessageHelper.AskConfirm("Вы уверены, что хотите выйти из программы?") == true)
+            if (MessageHelper.AskConfirm("Вы уверены, что хотите выйти из учетной записи?") == true)
             {
-                Application.Exit(); 
+                this.Close(); // Возврат на форму авторизации
             }
         }
     }

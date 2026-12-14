@@ -192,13 +192,20 @@ namespace BoardGame_Store
 
             if (isValid)
             {
-                LoadPermissions(); // Загружаем права перед входом!
-
+                LoadPermissions();
                 this.Hide();
-                if (CurrentUser.Role == "Администратор") new MainFormAdmin().ShowDialog();
-                else if (CurrentUser.Role == "Товаровед") new MainFormManager().ShowDialog();
-                else if (CurrentUser.Role == "Продавец") new MainFormSeller().ShowDialog();
 
+                if (CurrentUser.Role == "Администратор")
+                    new MainFormAdmin().ShowDialog();
+                else if (CurrentUser.Role == "Товаровед")
+                    new MainFormManager().ShowDialog();
+                else if (CurrentUser.Role == "Продавец")
+                    new MainFormSeller().ShowDialog();
+
+                // Если форму закрыли через Application.Exit() — она уже уничтожена, выходим
+                if (this.IsDisposed) return;
+
+                // Сбрасываем поля и обновляем список пользователей (его мог изменить админ)
                 txtPassword.Clear();
                 txtCaptcha.Clear();
                 lblError.Visible = false;
@@ -208,8 +215,12 @@ namespace BoardGame_Store
                 lblCaptcha.Visible = false;
                 lblCaptchaHint.Visible = false;
                 lblTimer.Visible = false;
-                this.Show();
+
+                LoadUsers();          // Обновляем список ФИО/логинов из БД
+                LoadCaptcha();        // Новая капча на всякий случай
                 UpdateLoginButtonState();
+                this.Show();          // Возвращаем форму авторизации на экран
+                this.Activate();
             }
             else
             {
@@ -259,8 +270,11 @@ namespace BoardGame_Store
 
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
+            // Закрытие по команде Application.Exit() разрешаем
             if (e.CloseReason == CloseReason.ApplicationExitCall)
                 return;
+
+            // Крестик у формы авторизации блокируем, пока пользователь не нажал кнопку "Выйти"
             if (!_isExitConfirmed)
                 e.Cancel = true;
         }

@@ -11,7 +11,7 @@ namespace BoardGame_Store
         private UsersForm usersForm;
         private CatalogsForm catalogsForm;
         private SpecialForm specialForm;
-        private PermissionsForm permissionsForm; // Новая форма
+        private PermissionsForm permissionsForm;
 
         private Timer inactivityTimer;
         private int inactivitySeconds = 0;
@@ -24,15 +24,14 @@ namespace BoardGame_Store
 
             lblUserInfo.Text = CurrentUser.FullName + " (" + CurrentUser.Role + ")";
 
-            // Читаем настройку времени бездействия
             try { TimeoutLimit = Properties.Settings.Default.IdleTimeoutSeconds; } catch { TimeoutLimit = 30; }
 
-            // 1. Убираем лишние вкладки у Админа
+            // Убираем вкладки, которые Админу не нужны
             tabMain.TabPages.Remove(tabOrders);
             tabMain.TabPages.Remove(tabGames);
             tabMain.TabPages.Remove(tabDiscounts);
 
-            // 2. Добавляем вкладку "Права доступа"
+            // Добавляем вкладку "Права доступа"
             TabPage tabPerms = new TabPage("🔐 Права доступа");
             permissionsForm = new PermissionsForm();
             permissionsForm.TopLevel = false;
@@ -42,8 +41,10 @@ namespace BoardGame_Store
             permissionsForm.Show();
             tabMain.TabPages.Add(tabPerms);
 
-            // 3. Открываем по умолчанию Пользователей
-            tabMain.SelectedTab = tabUsers;
+            // По умолчанию открываем Пользователей
+            if (tabMain.TabPages.Contains(tabUsers))
+                tabMain.SelectedTab = tabUsers;
+
             if (usersForm == null || usersForm.IsDisposed)
             {
                 usersForm = new UsersForm();
@@ -51,8 +52,6 @@ namespace BoardGame_Store
             }
 
             SetupInactivityTimer();
-
-            // Автобэкап при входе в фоне
             Task.Run(() => MakeAutoBackup("вход"));
         }
 
@@ -97,22 +96,17 @@ namespace BoardGame_Store
                 MessageBox.Show("Система заблокирована из-за отсутствия активности более " + TimeoutLimit + " секунд.", "Блокировка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
                 isLoggingOut = true;
-                this.Hide();
-
-                LoginForm login = new LoginForm();
-                login.ShowDialog();
-
-                this.Close();
+                this.Close(); // Возврат к скрытой LoginForm
             }
         }
 
         private void btnExit_Click(object sender, EventArgs e)
         {
-            if (MessageHelper.AskConfirm("Вы уверены, что хотите выйти из программы?") == true)
+            if (MessageHelper.AskConfirm("Вы уверены, что хотите выйти из учетной записи?") == true)
             {
                 MakeAutoBackup("выход");
                 isLoggingOut = true;
-                Application.Exit(); 
+                this.Close(); // Закрывает админ-форму, возвращает на LoginForm
             }
         }
 
